@@ -1,6 +1,10 @@
 {
     "agents": [
+<<<<<<< HEAD
         "codex"
+=======
+        "claude_code"
+>>>>>>> 9a4614842b9a9cb4e413cb50821117a736a54076
     ],
     "cloud": true,
     "guidelines": true,

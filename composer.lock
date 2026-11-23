@@ -4,7 +4,11 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD
     "content-hash": "f903e9f0edff9d32893b70965a717516",
+=======
+    "content-hash": "59877342cea2329c7f161a780b8c0f62",
+>>>>>>> 9a4614842b9a9cb4e413cb50821117a736a54076
     "packages": [
         {
             "name": "brick/math",
@@ -512,6 +516,7 @@
             "time": "2025-03-06T22:45:56+00:00"
         },
         {
+<<<<<<< HEAD
             "name": "firebase/php-jwt",
             "version": "v7.2.2",
             "source": {
@@ -586,6 +591,8 @@
             "time": "2026-11-17T00:25:19+00:00"
         },
         {
+=======
+>>>>>>> 9a4614842b9a9cb4e413cb50821117a736a54076
             "name": "fruitcake/php-cors",
             "version": "v1.4.0",
             "source": {

@@ -7,7 +7,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.4.1",
+<<<<<<< HEAD
         "firebase/php-jwt": "^7.2",
+=======
+>>>>>>> 9a4614842b9a9cb4e413cb50821117a736a54076
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0"
     },
