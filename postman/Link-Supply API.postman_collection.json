@@ -1,0 +1,125 @@
+{
+  "info": {
+    "_postman_id": "fb8f8926-ea6a-4618-9162-4d53734bd3c1",
+    "name": "Link-Supply API",
+    "description": "JWT-authenticated API requests. Run Login first; its test script saves the bearer token for the protected requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "previousToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) {", "  pm.collectionVariables.set('token', pm.response.json().data.access_token);", "}"] }
+          }]
+        },
+        {
+          "name": "Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Current token is accepted', function () {", "  pm.response.to.have.status(200);", "});"] }
+          }]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/refresh", "host": ["{{baseUrl}}"], "path": ["api", "auth", "refresh"] }
+          },
+          "event": [{
+            "listen": "prerequest",
+            "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('previousToken', pm.collectionVariables.get('token')); "] }
+          }, {
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Refresh succeeds', function () {", "  pm.response.to.have.status(200);", "});", "if (pm.response.code === 200) {", "  const refreshedToken = pm.response.json().data.access_token;", "  pm.test('Refresh returns a different token', function () {", "    pm.expect(refreshedToken).to.be.a('string').and.not.eql(pm.collectionVariables.get('previousToken'));", "  });", "  pm.collectionVariables.set('token', refreshedToken);", "}"] }
+          }]
+        },
+        {
+          "name": "Verify Previous Token Is Rejected",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{previousToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Previous token is revoked', function () {", "  pm.response.to.have.status(401);", "});"] }
+          }]
+        },
+        {
+          "name": "Verify Refreshed Token Is Accepted",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Refreshed token is accepted', function () {", "  pm.response.to.have.status(200);", "});"] }
+          }]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) {", "  pm.collectionVariables.unset('token');", "  pm.collectionVariables.unset('previousToken');", "}"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Program API",
+      "item": [
+        {
+          "name": "List Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] }
+          }
+        },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 1 }\n  ],\n  \"recipient_name\": \"Postman Test\",\n  \"recipient_phone\": \"081234567890\",\n  \"shipping_street\": \"Jl. Testing No. 1\",\n  \"shipping_city\": \"Jakarta\",\n  \"shipping_province\": \"DKI Jakarta\",\n  \"shipping_postal_code\": \"10110\",\n  \"payment_method\": \"transfer_bca\",\n  \"notes\": \"Created from Postman\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+          }
+        }
+      ]
+    }
+  ]
+}
