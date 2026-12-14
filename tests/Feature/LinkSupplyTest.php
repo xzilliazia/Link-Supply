@@ -36,6 +36,7 @@ class LinkSupplyTest extends TestCase
             ->assertSee('<title>Produk Grosir Pertanian dan Perikanan | Link Supply</title>', false)
             ->assertSee('<meta name="description"', false)
             ->assertSee('<link rel="canonical" href="'.route('catalog.index').'">', false)
+            ->assertSee('href="'.route('sitemap').'"', false)
             ->assertSee('Beras Pandan Wangi Premium')
             ->assertSee('/products/'.$product->seoSlug())
             ->assertSee('<article class="flex flex-col flex-1">', false)
@@ -385,6 +386,7 @@ class LinkSupplyTest extends TestCase
             ->assertSee('<title>Beras Pandan Wangi Premium | Produk Grosir | Link Supply</title>', false)
             ->assertSee('Beli Beras Pandan Wangi Premium dari pemasok Bandung, Jawa Barat.', false)
             ->assertSee('<link rel="canonical" href="'.route('products.show', ['product' => $product->seoSlug()]).'">', false)
+            ->assertSee('href="'.route('sitemap').'"', false)
             ->assertSee('/assets/images/pexels-shvets-production-8900041.webp')
             ->assertSee('width="1200" height="900"', false)
             ->assertSee('data-add-to-cart', false);
@@ -418,12 +420,20 @@ class LinkSupplyTest extends TestCase
         $this->assertNotFalse(simplexml_load_string($response->getContent()));
     }
 
-    public function test_robots_txt_allows_crawling_and_points_to_sitemap(): void
+    public function test_robots_txt_blocks_non_public_pages_without_blocking_public_api(): void
     {
-        $this->get('/robots.txt')
-            ->assertOk()
-            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-            ->assertSee("User-agent: *\nAllow: /\nSitemap: ".route('sitemap'));
+        $robotsPath = public_path('robots.txt');
+
+        $this->assertFileExists($robotsPath);
+
+        $robotsContents = file_get_contents($robotsPath);
+
+        $this->assertIsString($robotsContents);
+        $this->assertSame(
+            "User-agent: *\nDisallow: /admin/\nDisallow: /checkout\nDisallow: /login\nDisallow: /register\n",
+            $robotsContents,
+        );
+        $this->assertStringNotContainsString('Disallow: /api/', $robotsContents);
     }
 
     public function test_checkout_page_is_available(): void
