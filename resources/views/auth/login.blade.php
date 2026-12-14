@@ -6,21 +6,22 @@
     <title>Masuk | LinkSupply</title>
     <style>
         * { box-sizing: border-box; }
-        body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: #f3f6f4; color: #17231d; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-        main { width: min(100%, 420px); padding: 36px; border: 1px solid #e1e8e3; border-radius: 20px; background: #fff; box-shadow: 0 18px 50px #173d2412; }
-        .brand { margin: 0 0 8px; color: #087443; font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+        body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: #f7f8f2; color: #26362a; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        main { width: min(100%, 420px); padding: 36px; border: 1px solid #d7e0d3; border-radius: 20px; background: #fff; box-shadow: 0 18px 50px #173d2412; }
+        .brand { margin: 0 0 8px; color: #00750c; font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
         h1 { margin: 0; font-size: 28px; letter-spacing: -.03em; }
-        .intro { margin: 8px 0 26px; color: #68756d; font-size: 14px; line-height: 1.6; }
+        .intro { margin: 8px 0 26px; color: #526357; font-size: 14px; line-height: 1.6; }
         label { display: block; margin: 18px 0 7px; font-size: 13px; font-weight: 650; }
-        input[type=email], input[type=password] { width: 100%; padding: 12px 13px; border: 1px solid #d5ded8; border-radius: 10px; font: inherit; outline: none; }
-        input:focus { border-color: #13834f; box-shadow: 0 0 0 3px #13834f20; }
-        .remember { display: flex; align-items: center; gap: 9px; margin: 16px 0 20px; color: #526158; font-size: 13px; }
-        button { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #087443; color: white; font: inherit; font-weight: 700; cursor: pointer; }
-        button:hover { background: #06643a; }
+        input[type=email], input[type=password] { width: 100%; padding: 12px 13px; border: 1px solid #d7e0d3; border-radius: 10px; font: inherit; outline: none; }
+        input:focus { border-color: #00750c; box-shadow: 0 0 0 3px #00750c20; }
+        .remember { display: flex; align-items: center; gap: 9px; margin: 16px 0 20px; color: #526357; font-size: 13px; }
+        button { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #00750c; color: white; font: inherit; font-weight: 700; cursor: pointer; transition: background-color 160ms ease; }
+        button:hover { background: #155402; }
+        button:focus-visible, a:focus-visible { outline: 2px solid #00750c; outline-offset: 3px; }
         .error { margin-top: 6px; color: #b42318; font-size: 13px; }
         .alert { margin: 0 0 16px; padding: 11px 13px; border-radius: 9px; background: #fff1f0; color: #a1261d; font-size: 13px; }
-        .back { display: block; margin-top: 20px; color: #526158; font-size: 13px; text-align: center; text-decoration: none; }
-        .back:hover { color: #087443; }
+        .back { display: block; margin-top: 20px; color: #526357; font-size: 13px; text-align: center; text-decoration: none; }
+        .back:hover { color: #00750c; }
     </style>
 </head>
 <body>

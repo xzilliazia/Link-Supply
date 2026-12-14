@@ -13,18 +13,18 @@
     <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body class="font-sans text-text-main text-sm antialiased bg-fixed bg-cover bg-center bg-no-repeat min-h-screen" style="background-color: #ffffff;">
+<body class="font-sans text-text-main text-sm antialiased bg-fixed bg-cover bg-center bg-no-repeat min-h-screen" style="background-color: var(--bg-main);">
 
     <div id="pageLoader" class="page-loader" role="status" aria-live="polite">
         <span class="page-loader__spinner" aria-hidden="true"></span>
-        <p>Unloading truck..</p>
+        <p>Memuat katalog...</p>
     </div>
 
     <section id="pageTimeoutError" class="page-timeout" role="alertdialog" aria-modal="true" aria-labelledby="pageTimeoutTitle" aria-describedby="pageTimeoutMessage" hidden>
         <span class="material-symbols-outlined page-timeout__icon" aria-hidden="true">wifi_off</span>
-        <h1 id="pageTimeoutTitle">Loading page failed</h1>
-        <p id="pageTimeoutMessage">Check your internet connection then try again.</p>
-        <button id="pageTimeoutRetry" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 px-5 rounded-lg transition-colors cursor-pointer" type="button">Reload</button>
+        <h1 id="pageTimeoutTitle">Katalog belum dapat dimuat</h1>
+        <p id="pageTimeoutMessage">Periksa koneksi Anda, lalu coba lagi.</p>
+        <button id="pageTimeoutRetry" class="bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 px-5 rounded-lg transition-colors cursor-pointer" type="button">Coba lagi</button>
     </section>
     <script>
         document.getElementById('pageTimeoutRetry')?.addEventListener('click', () => {
@@ -35,7 +35,7 @@
             timeoutError?.setAttribute('hidden', '');
             loader?.classList.remove('is-hidden');
             loader?.setAttribute('aria-hidden', 'false');
-            if (loaderMessage) loaderMessage.textContent = 'Unloading truck...';
+            if (loaderMessage) loaderMessage.textContent = 'Memuat katalog...';
             window.location.reload();
         });
 
@@ -93,7 +93,11 @@
 
     <div class="wrapper w-full max-w-[1400px] mx-auto min-h-screen relative pb-20">
         <main class="main-content p-3 sm:p-5 md:p-8">
-            
+            <section class="catalog-heading" aria-labelledby="catalogHeading">
+                <h1 id="catalogHeading">Pasokan untuk kebutuhan usaha Anda</h1>
+                <p>Temukan produk dan bandingkan penawaran dari pemasok lokal.</p>
+            </section>
+
             <div class="catalog-toolbar flex items-center gap-3 mb-4">
             <section class="category-pills flex flex-1 min-w-0 gap-1.5 sm:gap-2 overflow-x-auto py-1 scrollbar-none" aria-label="Filter kategori">
                 <span class="py-2 text-xs text-gray-500" role="status">Memuat kategori...</span>
@@ -137,6 +141,7 @@
                                     <div class="text-primary-dark font-extrabold text-base sm:text-lg">
                                         Rp {{ number_format($product->price, 0, ',', '.') }} <span class="text-[11px] text-gray-500 font-normal">/{{ $product->price_unit }}</span>
                                     </div>
+                                    <p class="product-card__minimum">Minimum {{ number_format($product->min_order, 0, ',', '.') }} {{ $product->min_order_unit }}</p>
                                 </div>
                             </div>
                         </a>

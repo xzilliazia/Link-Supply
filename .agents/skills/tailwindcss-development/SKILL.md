@@ -94,3 +94,7 @@ If existing pages and components support dark mode, new pages and components mus
 - Using `tailwind.config.js` instead of the CSS `@theme` directive
 - Using margins for spacing between siblings instead of gap utilities
 - Forgetting to add dark mode variants when the project uses dark mode
+
+## Learnings
+
+- Current Laravel storefront and admin Blade pages load `public/css/tailwind.css` and `public/css/style.css` directly; `npm run build` only builds the separate Vite entrypoints. Before adding Tailwind utilities to these pages, verify the utility exists in the served CSS, or add the needed page styling to `public/css/style.css` and keep `resources/css/linksupply.input.css` theme tokens aligned.

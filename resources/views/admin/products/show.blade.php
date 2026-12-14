@@ -6,12 +6,13 @@
     <title>{{ $product->name }} | Kelola Produk</title>
     <meta name="api-token" content="{{ session('api_access_token') }}">
     <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body class="min-h-screen bg-gray-50 p-6 text-gray-900">
+<body class="admin-page min-h-screen bg-gray-50 p-6 text-gray-900">
     <main class="mx-auto max-w-3xl rounded-xl border border-gray-200 bg-white p-6">
         <nav class="mb-6 flex items-center justify-between gap-4">
             <a class="text-sm font-semibold text-gray-600" href="{{ route('admin.products.index') }}">← Daftar Produk</a>
-            <a class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white" href="{{ route('admin.products.edit', $product) }}">Edit Produk</a>
+            <a class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white" href="{{ route('admin.products.edit', $product) }}">Edit Produk</a>
         </nav>
 
         @if (session('status'))

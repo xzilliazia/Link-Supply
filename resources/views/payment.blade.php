@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body class="font-sans text-text-main text-sm antialiased bg-gray-50/80 min-h-screen flex flex-col">
+<body class="checkout-page font-sans text-text-main text-sm antialiased bg-gray-50/80 min-h-screen flex flex-col">
 
     <header class="sticky top-0 z-40 w-full bg-white border-b border-gray-200 px-4 sm:px-8 py-3.5 shadow-2xs">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
