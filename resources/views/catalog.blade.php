@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Link Supply</title>
+    <title>Produk Grosir Pertanian dan Perikanan | Link Supply</title>
+    <meta name="description" content="Temukan produk pertanian dan perikanan grosir dari pemasok lokal. Bandingkan harga, stok, minimum pesanan, dan lokasi pemasok di Link Supply.">
+    <link rel="canonical" href="{{ route('catalog.index') }}">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
@@ -119,31 +121,33 @@
             <div class="product-area">
                 <div class="grid-container grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3 mb-5" id="productGrid">
                     @foreach ($catalogProducts as $index => $product)
-                        <a href="{{ route('products.show', $product) }}" class="product-card bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col shadow-xs card-fade-in{{ $index >= 24 ? ' hidden-by-see-all' : '' }}" aria-label="Lihat detail {{ $product->name }}">
-                            <div class="card-img-wrap relative aspect-square w-full overflow-hidden bg-gray-100 group/img">
-                                <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-full h-full object-cover" loading="lazy">
-                            </div>
-                            <div class="card-body p-3 flex flex-col flex-1 gap-2">
-                                <h4 class="product-title font-medium text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-primary transition-colors" title="{{ $product->name }}">
-                                    {{ $product->name }}
-                                </h4>
-                                <div class="card-meta flex justify-between items-center text-[11px] sm:text-xs text-text-muted">
-                                    <span class="flex items-center gap-1">
-                                        <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
-                                        <span class="truncate max-w-[120px]" title="{{ $product->location }}">{{ \Illuminate\Support\Str::before($product->location, ',') }}</span>
-                                    </span>
-                                    <span class="flex items-center gap-0.5 text-amber-500 font-semibold">
-                                        <span class="material-symbols-outlined text-sm text-amber-400" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">star</span>
-                                        {{ $product->rating }}
-                                    </span>
+                        <a href="{{ route('products.show', ['product' => $product->seoSlug()]) }}" class="product-card bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col shadow-xs card-fade-in{{ $index >= 24 ? ' hidden-by-see-all' : '' }}" aria-label="Lihat detail {{ $product->name }}">
+                            <article class="flex flex-col flex-1">
+                                <div class="card-img-wrap relative aspect-square w-full overflow-hidden bg-gray-100 group/img">
+                                    <img src="{{ $product->optimizedImageUrl() }}" alt="{{ $product->name }}" width="400" height="400" class="w-full h-full object-cover" loading="lazy" decoding="async">
                                 </div>
-                                <div class="price-row mt-auto pt-1">
-                                    <div class="text-primary-dark font-extrabold text-base sm:text-lg">
-                                        Rp {{ number_format($product->price, 0, ',', '.') }} <span class="text-[11px] text-gray-500 font-normal">/{{ $product->price_unit }}</span>
+                                <div class="card-body p-3 flex flex-col flex-1 gap-2">
+                                    <h2 class="product-title font-medium text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-primary transition-colors" title="{{ $product->name }}">
+                                        {{ $product->name }}
+                                    </h2>
+                                    <div class="card-meta flex justify-between items-center text-[11px] sm:text-xs text-text-muted">
+                                        <span class="flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
+                                            <span class="truncate max-w-[120px]" title="{{ $product->location }}">{{ \Illuminate\Support\Str::before($product->location, ',') }}</span>
+                                        </span>
+                                        <span class="flex items-center gap-0.5 text-amber-500 font-semibold">
+                                            <span class="material-symbols-outlined text-sm text-amber-400" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">star</span>
+                                            {{ $product->rating }}
+                                        </span>
                                     </div>
-                                    <p class="product-card__minimum">Minimum {{ number_format($product->min_order, 0, ',', '.') }} {{ $product->min_order_unit }}</p>
+                                    <div class="price-row mt-auto pt-1">
+                                        <div class="text-primary-dark font-extrabold text-base sm:text-lg">
+                                            Rp {{ number_format($product->price, 0, ',', '.') }} <span class="text-[11px] text-gray-500 font-normal">/{{ $product->price_unit }}</span>
+                                        </div>
+                                        <p class="product-card__minimum">Minimum {{ number_format($product->min_order, 0, ',', '.') }} {{ $product->min_order_unit }}</p>
+                                    </div>
                                 </div>
-                            </div>
+                            </article>
                         </a>
                     @endforeach
                 </div>
@@ -181,7 +185,7 @@
                 <!-- Col 2: Useful Links -->
                 <div class="footer-col footer-col-links flex-1 min-w-[280px] max-w-md">
                     <div class="footer__widget">
-                        <h6 class="text-base font-bold text-[#1c1c1c] mb-4">Tautan Berguna</h6>
+                        <h2 class="text-base font-bold text-[#1c1c1c] mb-4">Tautan Berguna</h2>
                         <div class="footer__widget__links grid grid-cols-2 gap-4">
                             <ul class="space-y-2 text-sm">
                                 <li><a href="#" class="text-[#1c1c1c] hover:text-primary hover:translate-x-1 inline-block transition-all duration-150">Tentang Kami</a></li>
@@ -206,7 +210,7 @@
                 <!-- Col 3: Newsletter & Social -->
                 <div class="footer-col footer-col-newsletter flex-1 min-w-[260px] max-w-sm">
                     <div class="footer__widget">
-                        <h6 class="text-base font-bold text-[#1c1c1c] mb-4">Berlangganan Newsletter Kami</h6>
+                        <h2 class="text-base font-bold text-[#1c1c1c] mb-4">Berlangganan Newsletter Kami</h2>
                         <p class="text-sm text-[#1c1c1c] mb-5 leading-relaxed">Dapatkan info terbaru tentang produk dan penawaran spesial via email.</p>
                         <form action="#" class="footer__newsletter__form flex mb-6 w-full" onsubmit="event.preventDefault();">
                             <input type="email" placeholder="Masukkan email Anda" required class="w-full text-sm px-4 py-3 text-[#1c1c1c] h-11 border border-[#e1e7ec] rounded-l outline-none bg-white focus:border-primary">
@@ -229,13 +233,22 @@
                 </div>
                 <div class="footer__copyright__payment flex items-center gap-3.5 flex-wrap">
                     <span class="pay-badge inline-flex items-center justify-center">
-                        <img src="{{ asset('assets/images/gopay-seeklogo.png') }}" alt="GoPay" class="h-7 w-auto max-w-[75px] object-contain">
+                        <picture>
+                            <source srcset="{{ asset('assets/images/gopay-seeklogo.webp') }}" type="image/webp">
+                            <img src="{{ asset('assets/images/gopay-seeklogo.png') }}" alt="GoPay" width="150" height="34" class="h-7 w-auto max-w-[75px] object-contain" loading="lazy" decoding="async">
+                        </picture>
                     </span>
                     <span class="pay-badge inline-flex items-center justify-center">
-                        <img src="{{ asset('assets/images/shopeepay.png') }}" alt="ShopeePay" class="h-7 w-auto max-w-[75px] object-contain">
+                        <picture>
+                            <source srcset="{{ asset('assets/images/shopeepay.webp') }}" type="image/webp">
+                            <img src="{{ asset('assets/images/shopeepay.png') }}" alt="ShopeePay" width="150" height="66" class="h-7 w-auto max-w-[75px] object-contain" loading="lazy" decoding="async">
+                        </picture>
                     </span>
                     <span class="pay-badge inline-flex items-center justify-center">
-                        <img src="{{ asset('assets/images/alfamart-seeklogo.png') }}" alt="Alfamart" class="h-7 w-auto max-w-[75px] object-contain">
+                        <picture>
+                            <source srcset="{{ asset('assets/images/alfamart-seeklogo.webp') }}" type="image/webp">
+                            <img src="{{ asset('assets/images/alfamart-seeklogo.png') }}" alt="Alfamart" width="150" height="68" class="h-7 w-auto max-w-[75px] object-contain" loading="lazy" decoding="async">
+                        </picture>
                     </span>
                 </div>
             </div>

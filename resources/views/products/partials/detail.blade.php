@@ -1,15 +1,15 @@
 <div id="productDetail" class="product-page__container product-page__content" aria-live="polite">
     <nav class="product-page__breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Beranda</a>
+        <a href="{{ route('catalog.index') }}">Beranda</a>
         <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-        <a href="/#productGrid">{{ $product->category->name }}</a>
+        <a href="{{ route('catalog.index') }}#productGrid">{{ $product->category->name }}</a>
         <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
         <span aria-current="page">{{ $product->name }}</span>
     </nav>
     <div class="product-page__layout">
         <section class="product-page__gallery" aria-label="Foto produk">
             <div class="product-page__gallery-main">
-                <img class="product-page__gallery-image" src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" fetchpriority="high" decoding="async">
+                <img class="product-page__gallery-image" src="{{ $product->optimizedImageUrl() }}" alt="{{ $product->name }}" width="1200" height="900" fetchpriority="high" decoding="async">
             </div>
         </section>
 
@@ -36,7 +36,7 @@
                 <dl>
                     <div><dt>Harga satuan</dt><dd>Rp {{ number_format($product->price, 0, ',', '.') }} / {{ $product->price_unit }}</dd></div>
                     <div><dt>Minimum pembelian</dt><dd>{{ number_format($product->min_order, 0, ',', '.') }} {{ $product->min_order_unit }}</dd></div>
-                    <div><dt>Kategori</dt><dd><a href="/#productGrid">{{ $product->category->name }}</a></dd></div>
+                    <div><dt>Kategori</dt><dd><a href="{{ route('catalog.index') }}#productGrid">{{ $product->category->name }}</a></dd></div>
                     <div><dt>Lokasi pemasok</dt><dd>{{ $product->location }}</dd></div>
                 </dl>
                 <p class="product-page__description is-clamped" data-product-description>{{ $product->description }}</p>

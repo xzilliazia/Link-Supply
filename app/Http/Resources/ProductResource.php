@@ -31,6 +31,8 @@ class ProductResource extends JsonResource
             'rating' => $this->rating,
             'soldCount' => $this->sold_count,
             'image' => $this->resource->imageUrl(),
+            'optimizedImage' => $this->resource->optimizedImageUrl(),
+            'url' => route('products.show', ['product' => $this->resource->seoSlug()], false),
             'desc' => $this->description,
         ];
     }

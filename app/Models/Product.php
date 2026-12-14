@@ -66,4 +66,40 @@ class Product extends Model
             ? Storage::disk('public')->url($image)
             : asset($image);
     }
+
+    public function optimizedImageUrl(): string
+    {
+        $image = (string) $this->image;
+
+        if (Str::startsWith($image, ['http://', 'https://'])) {
+            return $this->imageUrl();
+        }
+
+        $webpImage = preg_replace('/\.(?:jpe?g|png)$/i', '.webp', $image);
+
+        if ($webpImage === null || $webpImage === $image) {
+            return $this->imageUrl();
+        }
+
+        if (Str::startsWith($image, 'products/')) {
+            return Storage::disk('public')->exists($webpImage)
+                ? Storage::disk('public')->url($webpImage)
+                : $this->imageUrl();
+        }
+
+        $webpPath = ltrim($webpImage, '/');
+
+        if (! is_file(public_path($webpPath))) {
+            return $this->imageUrl();
+        }
+
+        return Str::startsWith($image, '/')
+            ? '/'.$webpPath
+            : asset($webpPath);
+    }
+
+    public function seoSlug(): string
+    {
+        return $this->getKey().'-'.(Str::slug($this->name) ?: 'produk');
+    }
 }

@@ -33,13 +33,19 @@ class LinkSupplyTest extends TestCase
 
         $this->get('/')
             ->assertOk()
+            ->assertSee('<title>Produk Grosir Pertanian dan Perikanan | Link Supply</title>', false)
+            ->assertSee('<meta name="description"', false)
+            ->assertSee('<link rel="canonical" href="'.route('catalog.index').'">', false)
             ->assertSee('Beras Pandan Wangi Premium')
-            ->assertSee('/products/'.$product->id);
+            ->assertSee('/products/'.$product->seoSlug())
+            ->assertSee('<article class="flex flex-col flex-1">', false)
+            ->assertSee('/assets/images/pexels-shvets-production-8900041.webp')
+            ->assertSee('width="400" height="400"', false);
     }
 
     public function test_product_api_returns_catalog_data(): void
     {
-        $product = $this->createProduct();
+        $product = $this->createProduct(['name' => 'Beras Pandan Wangi Premium']);
 
         $this->getJson('/api/products')
             ->assertOk()
@@ -47,7 +53,9 @@ class LinkSupplyTest extends TestCase
             ->assertJsonPath('data.0.id', $product->id)
             ->assertJsonPath('data.0.category', 'pertanian')
             ->assertJsonPath('data.0.categoryLabel', 'Pertanian')
-            ->assertJsonPath('data.0.image', '/assets/images/pexels-shvets-production-8900041.jpg');
+            ->assertJsonPath('data.0.image', '/assets/images/pexels-shvets-production-8900041.jpg')
+            ->assertJsonPath('data.0.optimizedImage', '/assets/images/pexels-shvets-production-8900041.webp')
+            ->assertJsonPath('data.0.url', '/products/'.$product->id.'-beras-pandan-wangi-premium');
     }
 
     public function test_categories_api_returns_database_categories(): void
@@ -241,6 +249,7 @@ class LinkSupplyTest extends TestCase
         ]);
         Storage::disk('public')->assertExists($imagePath);
         $this->assertSame(Storage::disk('public')->url($imagePath), $created->json('data.image'));
+        $this->assertSame(Storage::disk('public')->url($imagePath), $created->json('data.optimizedImage'));
 
         $this->getJson('/api/products/'.$productId)
             ->assertOk()
@@ -365,16 +374,56 @@ class LinkSupplyTest extends TestCase
 
     public function test_product_detail_renders_and_missing_product_is_not_found(): void
     {
-        $product = $this->createProduct(['name' => 'Beras Pandan Wangi Premium']);
+        $product = $this->createProduct([
+            'name' => 'Beras Pandan Wangi Premium',
+            'location' => 'Bandung, Jawa Barat',
+        ]);
 
-        $this->get('/products/'.$product->id)
+        $this->get('/products/'.$product->seoSlug())
             ->assertOk()
             ->assertSee('Beras Pandan Wangi Premium')
+            ->assertSee('<title>Beras Pandan Wangi Premium | Produk Grosir | Link Supply</title>', false)
+            ->assertSee('Beli Beras Pandan Wangi Premium dari pemasok Bandung, Jawa Barat.', false)
+            ->assertSee('<link rel="canonical" href="'.route('products.show', ['product' => $product->seoSlug()]).'">', false)
+            ->assertSee('/assets/images/pexels-shvets-production-8900041.webp')
+            ->assertSee('width="1200" height="900"', false)
             ->assertSee('data-add-to-cart', false);
 
         $this->get('/products/99999')
             ->assertNotFound()
-            ->assertSee('Produk yang Anda cari tidak ditemukan.');
+            ->assertSee('Produk yang Anda cari tidak ditemukan.')
+            ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
+            ->assertDontSee('<link rel="canonical"', false);
+    }
+
+    public function test_legacy_numeric_product_url_redirects_to_seo_slug(): void
+    {
+        $product = $this->createProduct(['name' => 'Beras Pandan Wangi Premium']);
+
+        $this->get('/products/'.$product->id)
+            ->assertMovedPermanently()
+            ->assertRedirect(route('products.show', ['product' => $product->seoSlug()]));
+    }
+
+    public function test_sitemap_lists_public_catalog_and_product_urls(): void
+    {
+        $product = $this->createProduct(['name' => 'Beras Pandan Wangi Premium']);
+
+        $response = $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee(route('catalog.index'))
+            ->assertSee(route('products.show', ['product' => $product->seoSlug()]));
+
+        $this->assertNotFalse(simplexml_load_string($response->getContent()));
+    }
+
+    public function test_robots_txt_allows_crawling_and_points_to_sitemap(): void
+    {
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertSee("User-agent: *\nAllow: /\nSitemap: ".route('sitemap'));
     }
 
     public function test_checkout_page_is_available(): void

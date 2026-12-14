@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 node_modules/
->>>>>>> 9a4614842b9a9cb4e413cb50821117a736a54076
 *.log
 .DS_Store
 .env
@@ -28,8 +25,5 @@ node_modules/
 _ide_helper.php
 Homestead.json
 Homestead.yaml
-<<<<<<< HEAD
 Thumbs.db
-=======
 Thumbs.db
->>>>>>> 9a4614842b9a9cb4e413cb50821117a736a54076

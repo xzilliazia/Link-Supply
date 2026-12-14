@@ -24,7 +24,7 @@ import { Toast } from './toast.js';
       productGrid.innerHTML = `
         <div class="col-span-full py-16 px-4 text-center bg-white border border-dashed border-gray-300 rounded-xl shadow-xs" role="alert">
           <span class="material-symbols-outlined text-6xl text-gray-300 mb-3 block">cloud_off</span>
-          <h3 class="text-lg font-bold text-gray-800 mb-1">Katalog Gagal Dimuat</h3>
+          <h2 class="text-lg font-bold text-gray-800 mb-1">Katalog Gagal Dimuat</h2>
           <p class="text-sm text-gray-500 mb-4">${escapeHtml(state.productsMessage)}</p>
           <button id="btnRetryProducts" class="bg-primary hover:bg-primary-dark text-white text-xs font-semibold py-2 px-4 rounded-lg cursor-pointer">Coba Lagi</button>
         </div>
@@ -82,7 +82,7 @@ import { Toast } from './toast.js';
       productGrid.innerHTML = `
         <div class="col-span-full py-16 px-4 text-center bg-white border border-dashed border-gray-300 rounded-xl shadow-xs">
           <span class="material-symbols-outlined text-6xl text-gray-300 mb-3 block">search_off</span>
-          <h3 class="text-lg font-bold text-gray-800 mb-1">Produk Tidak Ditemukan</h3>
+          <h2 class="text-lg font-bold text-gray-800 mb-1">Produk Tidak Ditemukan</h2>
           <p class="text-sm text-gray-500 max-w-md mx-auto mb-5">
             Tidak ada produk yang cocok dengan pencarian "<strong>${escapeHtml(state.searchQuery)}</strong>" atau kategori yang dipilih.
           </p>
@@ -111,38 +111,39 @@ import { Toast } from './toast.js';
       const isHidden = !state.isExpanded && index >= state.initialVisibleCount;
 
       const card = document.createElement('a');
-      card.href = `/products/${encodeURIComponent(product.id)}`;
+      card.href = product.url;
       card.className = `product-card bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col shadow-xs card-fade-in ${isHidden ? 'hidden-by-see-all' : ''}`;
       card.setAttribute('aria-label', `Lihat detail ${product.name}`);
 
       card.innerHTML = `
-        <div class="card-img-wrap relative aspect-square w-full overflow-hidden bg-gray-100 group/img">
-          <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover" loading="lazy">
-        </div>
-
-        <div class="card-body p-3 flex flex-col flex-1 gap-2">
-          <h4 class="product-title font-medium text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-primary transition-colors" title="${escapeHtml(product.name)}">
-            ${escapeHtml(product.name)}
-          </h4>
-
-          <div class="card-meta flex justify-between items-center text-[11px] sm:text-xs text-text-muted">
-            <span class="flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
-              <span class="truncate max-w-[120px]" title="${escapeHtml(product.location)}">${escapeHtml(product.location.split(',')[0])}</span>
-            </span>
-            <span class="flex items-center gap-0.5 text-amber-500 font-semibold">
-              <span class="material-symbols-outlined text-sm text-amber-400" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">star</span>
-              ${product.rating}
-            </span>
+        <article class="flex flex-col flex-1">
+          <div class="card-img-wrap relative aspect-square w-full overflow-hidden bg-gray-100 group/img">
+            <img src="${escapeHtml(product.optimizedImage || product.image)}" alt="${escapeHtml(product.name)}" width="400" height="400" class="w-full h-full object-cover" loading="lazy" decoding="async">
           </div>
 
-          <div class="price-row mt-auto pt-1">
-            <div class="text-primary-dark font-extrabold text-base sm:text-lg">
-              ${formatIDR(product.price)} <span class="text-[11px] text-gray-500 font-normal">/${escapeHtml(product.priceUnit)}</span>
+          <div class="card-body p-3 flex flex-col flex-1 gap-2">
+            <h2 class="product-title font-medium text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-primary transition-colors" title="${escapeHtml(product.name)}">
+              ${escapeHtml(product.name)}
+            </h2>
+
+            <div class="card-meta flex justify-between items-center text-[11px] sm:text-xs text-text-muted">
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
+                <span class="truncate max-w-[120px]" title="${escapeHtml(product.location)}">${escapeHtml(product.location.split(',')[0])}</span>
+              </span>
+              <span class="flex items-center gap-0.5 text-amber-500 font-semibold">
+                <span class="material-symbols-outlined text-sm text-amber-400" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">star</span>
+                ${product.rating}
+              </span>
+            </div>
+
+            <div class="price-row mt-auto pt-1">
+              <div class="text-primary-dark font-extrabold text-base sm:text-lg">
+                ${formatIDR(product.price)} <span class="text-[11px] text-gray-500 font-normal">/${escapeHtml(product.priceUnit)}</span>
+              </div>
             </div>
           </div>
-
-        </div>
+        </article>
       `;
 
       productGrid.appendChild(card);

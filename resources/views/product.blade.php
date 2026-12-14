@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $product?->name ?? 'Produk tidak ditemukan' }} | LinkSupply</title>
+    <title>{{ $product ? $product->name.' | Produk Grosir | Link Supply' : 'Produk tidak ditemukan | Link Supply' }}</title>
+    <meta name="description" content="{{ $product ? \Illuminate\Support\Str::limit('Beli '.$product->name.' dari pemasok '.$product->location.'. Cek harga, stok, dan minimum pembelian di Link Supply.', 160) : 'Produk yang Anda cari tidak tersedia. Kunjungi katalog Link Supply untuk melihat produk lainnya.' }}">
+    @if ($product)
+        <link rel="canonical" href="{{ route('products.show', ['product' => $product->seoSlug()]) }}">
+    @else
+        <meta name="robots" content="noindex, nofollow">
+    @endif
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -141,13 +147,22 @@
                 </div>
                 <div class="footer__copyright__payment flex items-center gap-3.5 flex-wrap">
                     <span class="pay-badge inline-flex items-center justify-center">
-                        <img src="{{ asset('assets/images/gopay-seeklogo.png') }}" alt="GoPay" class="h-7 w-auto max-w-[75px] object-contain">
+                        <picture>
+                            <source srcset="{{ asset('assets/images/gopay-seeklogo.webp') }}" type="image/webp">
+                            <img src="{{ asset('assets/images/gopay-seeklogo.png') }}" alt="GoPay" width="150" height="34" class="h-7 w-auto max-w-[75px] object-contain" loading="lazy" decoding="async">
+                        </picture>
                     </span>
                     <span class="pay-badge inline-flex items-center justify-center">
-                        <img src="{{ asset('assets/images/shopeepay.png') }}" alt="ShopeePay" class="h-7 w-auto max-w-[75px] object-contain">
+                        <picture>
+                            <source srcset="{{ asset('assets/images/shopeepay.webp') }}" type="image/webp">
+                            <img src="{{ asset('assets/images/shopeepay.png') }}" alt="ShopeePay" width="150" height="66" class="h-7 w-auto max-w-[75px] object-contain" loading="lazy" decoding="async">
+                        </picture>
                     </span>
                     <span class="pay-badge inline-flex items-center justify-center">
-                        <img src="{{ asset('assets/images/alfamart-seeklogo.png') }}" alt="Alfamart" class="h-7 w-auto max-w-[75px] object-contain">
+                        <picture>
+                            <source srcset="{{ asset('assets/images/alfamart-seeklogo.webp') }}" type="image/webp">
+                            <img src="{{ asset('assets/images/alfamart-seeklogo.png') }}" alt="Alfamart" width="150" height="68" class="h-7 w-auto max-w-[75px] object-contain" loading="lazy" decoding="async">
+                        </picture>
                     </span>
                 </div>
             </div>
