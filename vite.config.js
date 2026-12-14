@@ -17,6 +17,13 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        port: 3163,
+        strictPort: true,
+        proxy: {
+            '^/(?!@vite|@id|@fs|resources/)': {
+                target: 'http://127.0.0.1:8000',
+            },
+        },
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

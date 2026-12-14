@@ -1,5 +1,13 @@
 export const fetchApiData = async (url, options = {}) => {
-    const response = await fetch(url, options);
+    const headers = new Headers(options.headers);
+    headers.set('Accept', 'application/json');
+
+    const accessToken = document.querySelector('meta[name="api-token"]')?.content;
+    if (accessToken && !headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${accessToken}`);
+    }
+
+    const response = await fetch(url, { ...options, headers });
     let result;
 
     try {

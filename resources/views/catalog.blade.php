@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Link Supply</title>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -78,8 +79,13 @@
                     LS
                 </div>
                 <div class="user-text hidden sm:flex flex-col">
-                    <span class="text-xs font-bold text-gray-800 leading-tight">Mitra Tani Sejahtera</span>
-                    <span class="text-[10px] text-text-muted leading-tight">Supplier Terverifikasi</span>
+                    @auth
+                        <span class="text-xs font-bold text-gray-800 leading-tight">{{ auth()->user()->name }}</span>
+                        <span class="text-[10px] text-text-muted leading-tight">{{ auth()->user()->email }}</span>
+                    @else
+                        <span class="text-xs font-bold text-gray-800 leading-tight">Profil</span>
+                        <span class="text-[10px] text-text-muted leading-tight">Masuk atau daftar</span>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -88,71 +94,6 @@
     <div class="wrapper w-full max-w-[1400px] mx-auto min-h-screen relative pb-20">
         <main class="main-content p-3 sm:p-5 md:p-8">
             
-            <div class="slider-container group relative w-full overflow-hidden rounded-xl mb-4 sm:mb-5 shadow-lg" id="adSlider">
-                <div class="slider-wrapper flex w-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]" id="sliderWrapper">
-                    
-                    <section class="slide-banner min-w-full w-full shrink-0 relative flex flex-col items-center justify-center text-center text-white min-h-[200px] sm:min-h-[250px] md:min-h-[290px] py-8 sm:py-11 md:py-14 px-4 sm:px-8">
-                        <img class="slide-banner__image" src="{{ asset('assets/images/pexels-shvets-production-8900041.jpg') }}" alt="" fetchpriority="high" decoding="async">
-                        <div class="ad-content max-w-2xl px-2">
-                            <span class="ad-badge inline-block bg-bg-muted/95 text-primary-dark text-xs font-bold px-3.5 py-1 rounded-md mb-3 sm:mb-4 tracking-wider shadow-sm">PROMO TERBATAS</span>
-                            <h1 class="ad-title text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4 leading-tight text-white">Flash Sale Panen Raya! Diskon Hingga 50%</h1>
-                            <p class="ad-desc text-xs sm:text-sm md:text-base text-white/90 mb-5 sm:mb-6 leading-relaxed">Dapatkan harga terbaik langsung dari petani untuk beras, jagung, dan sayuran segar hari ini.</p>
-                            <button class="btn-ad bg-[#edf1d6] hover:bg-white text-[#155402] font-bold text-xs sm:text-sm md:text-base py-2.5 sm:py-3.5 px-5 sm:px-7 rounded-lg shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer">Lihat Promo Sekarang</button>
-                        </div>
-                    </section>
-
-                    <section class="slide-banner min-w-full w-full shrink-0 relative flex flex-col items-center justify-center text-center text-white min-h-[200px] sm:min-h-[250px] md:min-h-[290px] py-8 sm:py-11 md:py-14 px-4 sm:px-8">
-                        <img class="slide-banner__image" data-src="{{ asset('assets/images/pexels-tima-miroshnichenko-6169177.jpg') }}" alt="" decoding="async">
-                        <div class="ad-content max-w-2xl px-2">
-                            <span class="ad-badge inline-block bg-bg-muted/95 text-primary-dark text-xs font-bold px-3.5 py-1 rounded-md mb-3 sm:mb-4 tracking-wider shadow-sm">PENAWARAN KHUSUS</span>
-                            <h1 class="ad-title text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4 leading-tight text-white">Gratis Ongkir untuk Area Jawa Timur</h1>
-                            <p class="ad-desc text-xs sm:text-sm md:text-base text-white/90 mb-5 sm:mb-6 leading-relaxed">Beli minimal 500kg dan nikmati pengiriman gratis langsung ke gudang atau pasar induk Anda.</p>
-                            <button class="btn-ad bg-[#edf1d6] hover:bg-white text-[#155402] font-bold text-xs sm:text-sm md:text-base py-2.5 sm:py-3.5 px-5 sm:px-7 rounded-lg shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer">Cek Area Pengiriman</button>
-                        </div>
-                    </section>
-                    
-                    <section class="slide-banner min-w-full w-full shrink-0 relative flex flex-col items-center justify-center text-center text-white min-h-[200px] sm:min-h-[250px] md:min-h-[290px] py-8 sm:py-11 md:py-14 px-4 sm:px-8">
-                        <img class="slide-banner__image" data-src="{{ asset('assets/images/pexels-1135897-30199346.jpg') }}" alt="" decoding="async">
-                        <div class="ad-content max-w-2xl px-2">
-                            <span class="ad-badge inline-block bg-bg-muted/95 text-primary-dark text-xs font-bold px-3.5 py-1 rounded-md mb-3 sm:mb-4 tracking-wider shadow-sm">MITRA BARU</span>
-                            <h1 class="ad-title text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4 leading-tight text-white">Koperasi Nelayan Pantura Resmi Bergabung</h1>
-                            <p class="ad-desc text-xs sm:text-sm md:text-base text-white/90 mb-5 sm:mb-6 leading-relaxed">Pasokan ikan laut segar kini lebih terjamin dengan kapasitas hingga 10 ton per hari langsung dari dermaga.</p>
-                            <button class="btn-ad bg-[#edf1d6] hover:bg-white text-[#155402] font-bold text-xs sm:text-sm md:text-base py-2.5 sm:py-3.5 px-5 sm:px-7 rounded-lg shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer">Lihat Katalog Ikan</button>
-                        </div>
-                    </section>
-
-                    <section class="slide-banner min-w-full w-full shrink-0 relative flex flex-col items-center justify-center text-center text-white min-h-[200px] sm:min-h-[250px] md:min-h-[290px] py-8 sm:py-11 md:py-14 px-4 sm:px-8">
-                        <img class="slide-banner__image" data-src="{{ asset('assets/images/pexels-yuslava-36897781.jpg') }}" alt="" decoding="async">
-                        <div class="ad-content max-w-2xl px-2">
-                            <span class="ad-badge inline-block bg-bg-muted/95 text-primary-dark text-xs font-bold px-3.5 py-1 rounded-md mb-3 sm:mb-4 tracking-wider shadow-sm">KUALITAS EKSPOR</span>
-                            <h1 class="ad-title text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4 leading-tight text-white">Suplai Buah & Sayuran Organik Grade A</h1>
-                            <p class="ad-desc text-xs sm:text-sm md:text-base text-white/90 mb-5 sm:mb-6 leading-relaxed">Dipanen harian dari kebun mitra bersertifikasi GAP. Kualitas terjamin segar, higienis, dan siap kirim tepat waktu.</p>
-                            <button class="btn-ad bg-[#edf1d6] hover:bg-white text-[#155402] font-bold text-xs sm:text-sm md:text-base py-2.5 sm:py-3.5 px-5 sm:px-7 rounded-lg shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer">Pesan Pasokan Organik</button>
-                        </div>
-                    </section>
-
-                    <section class="slide-banner min-w-full w-full shrink-0 relative flex flex-col items-center justify-center text-center text-white min-h-[200px] sm:min-h-[250px] md:min-h-[290px] py-8 sm:py-11 md:py-14 px-4 sm:px-8">
-                        <img class="slide-banner__image" data-src="{{ asset('assets/images/pexels-nicolas-rueda-175965148-17546504.jpg') }}" alt="" decoding="async">
-                        <div class="ad-content max-w-2xl px-2">
-                            <span class="ad-badge inline-block bg-bg-muted/95 text-primary-dark text-xs font-bold px-3.5 py-1 rounded-md mb-3 sm:mb-4 tracking-wider shadow-sm">SOLUSI LOGISTIK</span>
-                            <h1 class="ad-title text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4 leading-tight text-white">Jaga Kesegaran dengan Cold Storage Modern</h1>
-                            <p class="ad-desc text-xs sm:text-sm md:text-base text-white/90 mb-5 sm:mb-6 leading-relaxed">Sewa ruang pendingin berkapasitas tinggi dan armada cold chain untuk menjaga mutu komoditas pertanian & perikanan Anda.</p>
-                            <button class="btn-ad bg-[#edf1d6] hover:bg-white text-[#155402] font-bold text-xs sm:text-sm md:text-base py-2.5 sm:py-3.5 px-5 sm:px-7 rounded-lg shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer">Konsultasi Cold Chain</button>
-                        </div>
-                    </section>
-
-                </div>
-
-                <button class="slider-btn slider-prev absolute top-1/2 -translate-y-1/2 left-2 sm:left-4 w-9 h-9 sm:w-11 sm:h-11 bg-white/90 hover:bg-black border border-white/40 rounded-full text-text-main hover:text-primary flex items-center justify-center shadow-lg transition-all duration-200 z-10 opacity-80 sm:opacity-0 sm:invisible group-hover:opacity-100 group-hover:visible hover:scale-105 active:scale-95 cursor-pointer" id="slidePrev" aria-label="Slide Sebelumnya">
-                    <span class="material-symbols-outlined text-2xl">chevron_left</span>
-                </button>
-                <button class="slider-btn slider-next absolute top-1/2 -translate-y-1/2 right-2 sm:right-4 w-9 h-9 sm:w-11 sm:h-11 bg-white/90 hover:bg-black border border-white/40 rounded-full text-text-main hover:text-primary flex items-center justify-center shadow-lg transition-all duration-200 z-10 opacity-80 sm:opacity-0 sm:invisible group-hover:opacity-100 group-hover:visible hover:scale-105 active:scale-95 cursor-pointer" id="slideNext" aria-label="Slide Berikutnya">
-                    <span class="material-symbols-outlined text-2xl">chevron_right</span>
-                </button>
-
-                <div class="slider-dots absolute bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10 py-1 sm:py-1.5 px-3 bg-black/25 backdrop-blur-sm rounded-full" id="sliderDots"></div>
-            </div>
-
             <div class="catalog-toolbar flex items-center gap-3 mb-4">
             <section class="category-pills flex flex-1 min-w-0 gap-1.5 sm:gap-2 overflow-x-auto py-1 scrollbar-none" aria-label="Filter kategori">
                 <span class="py-2 text-xs text-gray-500" role="status">Memuat kategori...</span>
@@ -176,7 +117,7 @@
                     @foreach ($catalogProducts as $index => $product)
                         <a href="{{ route('products.show', $product) }}" class="product-card bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col shadow-xs card-fade-in{{ $index >= 24 ? ' hidden-by-see-all' : '' }}" aria-label="Lihat detail {{ $product->name }}">
                             <div class="card-img-wrap relative aspect-square w-full overflow-hidden bg-gray-100 group/img">
-                                <img src="{{ str_starts_with($product->image, 'http') ? $product->image : asset($product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover" loading="lazy">
+                                <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-full h-full object-cover" loading="lazy">
                             </div>
                             <div class="card-body p-3 flex flex-col flex-1 gap-2">
                                 <h4 class="product-title font-medium text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-primary transition-colors" title="{{ $product->name }}">
@@ -227,9 +168,7 @@
                             </a>
                         </div>
                         <ul class="space-y-2 text-sm text-[#1c1c1c]">
-                            <li>Alamat: Jl. Gatau No. 69, Rembang</li>
-                            <li>Telepon: +62 21 555 1234</li>
-                            <li>Email: support@linksupply.id</li>
+                            <li>Informasi kontak belum tersedia.</li>
                         </ul>
                     </div>
                 </div>
@@ -302,6 +241,12 @@
     <!-- Link Interactive Application Script -->
     <script>
         window.LINKSUPPLY_PRODUCTS = {{ Illuminate\Support\Js::from($catalogProductData) }};
+        window.LINKSUPPLY_USER = {{ Illuminate\Support\Js::from(auth()->check() ? [
+            'id' => auth()->id(),
+            'name' => auth()->user()->name,
+            'email' => auth()->user()->email,
+            'isAdmin' => auth()->user()->is_admin,
+        ] : null) }};
     </script>
     <script type="module" src="{{ asset('js/image-loading.js') }}"></script>
     <script type="module" src="{{ asset('js/app.js') }}"></script>

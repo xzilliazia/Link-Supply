@@ -26,7 +26,7 @@ Sebelum pembaruan, antarmuka memiliki tata letak visual dasar dengan kartu produ
 - **Arsitektur MVC Laravel**: `routes/web.php` menghubungkan URL katalog, detail, dan API dengan controller Laravel. Controller mengambil data melalui service/model, lalu meneruskannya ke Blade atau API JSON.
 - **Server-side rendering**: `CatalogController` meneruskan object katalog ke `resources/views/catalog.blade.php` agar kartu produk tersedia pada respons awal. JavaScript menggunakan endpoint `/api/products` untuk interaksi katalog.
 - **Status request API**: Produk, kategori, notifikasi, dan pilihan wilayah menampilkan status loading. Katalog, notifikasi, dan rincian produk di halaman pembayaran menampilkan pesan error dari API serta aksi **Coba Lagi** jika request gagal.
-- **Menjalankan situs lokal**: Jalankan `php artisan serve` dari direktori Laravel dan buka `http://127.0.0.1:8000`, atau gunakan virtual host Laragon yang mengarah ke folder `public`.
+- **Menjalankan situs lokal**: Jalankan `php artisan dev --inline` untuk backend Laravel di port `8000` dan frontend Vite di port `3163`. Frontend mem-proxy halaman serta request API ke backend; CORS juga mengizinkan origin lokal port `3163`.
 - **Aset CSS**: CSS hasil build tersedia di `public/css/tailwind.css`; sumber input Tailwind yang dimigrasikan tersedia di `resources/css/linksupply.input.css`.
 - **Kartu Produk**: Kartu marketplace responsif; memilih kartu akan membuka detail dan opsi pemesanan.
 - **Katalog 24 Produk**: Seluruh 24 produk dari API dimuat dan ditampilkan sejak awal. Tombol perluasan otomatis disembunyikan jika semua produk sudah terlihat.

@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Services\ProductImageStorage;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 
 abstract class ProductRequest extends FormRequest
 {
@@ -27,8 +29,20 @@ abstract class ProductRequest extends FormRequest
             'province' => ['required', 'string', 'max:150'],
             'rating' => ['required', 'numeric', 'between:0,5'],
             'sold_count' => ['required', 'string', 'max:50'],
-            'image' => ['required', 'string', 'max:2048'],
             'description' => ['required', 'string'],
         ];
+    }
+
+    /** @return array<string, mixed> */
+    public function validatedProductData(ProductImageStorage $images): array
+    {
+        $data = $this->validated();
+        $image = $this->file('image');
+
+        if ($image instanceof UploadedFile) {
+            $data['image'] = $images->store($image);
+        }
+
+        return $data;
     }
 }

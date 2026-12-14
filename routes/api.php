@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\CategoriesApiController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ProductsApiController;
 use App\Http\Middleware\AuthenticateJwt;
+use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->name('api.auth.')->group(function (): void {
@@ -18,7 +20,18 @@ Route::prefix('auth')->name('api.auth.')->group(function (): void {
     });
 });
 
-Route::middleware(AuthenticateJwt::class)->group(function (): void {
-    Route::get('/products', [ProductsApiController::class, 'index'])->name('api.products.index');
-    Route::post('/orders', [CheckoutController::class, 'store'])->name('api.orders.store');
+Route::get('/categories', [CategoriesApiController::class, 'index'])->name('api.categories.index');
+
+Route::apiResource('products', ProductsApiController::class)
+    ->only(['index', 'show'])
+    ->names('api.products');
+
+Route::middleware([AuthenticateJwt::class, EnsureAdmin::class])->group(function (): void {
+    Route::apiResource('products', ProductsApiController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->names('api.products');
 });
+
+Route::post('/orders', [CheckoutController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('api.orders.store');

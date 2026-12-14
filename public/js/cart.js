@@ -1,4 +1,4 @@
-import { state, formatIDR, saveCartToStorage, escapeHtml } from './core.js';
+import { state, formatIDR, saveCartToStorage, escapeHtml, setBodyScrollLock } from './core.js';
 import { Toast } from './toast.js';
 
 /* ==========================================================================
@@ -53,7 +53,7 @@ export const Cart = {
       if (!drawer) {
         drawer = document.createElement('div');
         drawer.id = 'cartDrawer';
-        drawer.className = 'fixed inset-0 z-50 overflow-hidden pointer-events-none transition-opacity duration-300 opacity-0';
+        drawer.className = 'app-drawer fixed inset-0 z-50 overflow-hidden pointer-events-none transition-opacity duration-300 opacity-0';
         
         drawer.innerHTML = `
           <div class="drawer-backdrop absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300"></div>
@@ -120,6 +120,7 @@ export const Cart = {
 
     openDrawer() {
       this.renderDrawerItems();
+      document.querySelector('#profileDrawer .btn-close-profile')?.click();
       this.drawer.classList.remove('pointer-events-none', 'opacity-0');
       this.drawer.classList.add('opacity-100');
       const content = this.drawer.querySelector('.drawer-content');
@@ -127,7 +128,7 @@ export const Cart = {
         content.classList.remove('translate-x-full');
         content.classList.add('translate-x-0');
       }
-      document.body.style.overflow = 'hidden';
+      setBodyScrollLock('cart', true);
     },
 
     closeDrawer() {
@@ -138,7 +139,7 @@ export const Cart = {
       }
       this.drawer.classList.remove('opacity-100');
       this.drawer.classList.add('opacity-0', 'pointer-events-none');
-      document.body.style.overflow = '';
+      setBodyScrollLock('cart', false);
     },
 
     renderDrawerItems() {

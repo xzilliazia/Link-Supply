@@ -6,6 +6,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ProductImageStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -28,9 +29,9 @@ final class ProgramController extends Controller
         ]);
     }
 
-    public function store(StoreProductRequest $request): RedirectResponse
+    public function store(StoreProductRequest $request, ProductImageStorage $images): RedirectResponse
     {
-        $product = Product::query()->create($request->validated());
+        $product = Product::query()->create($request->validatedProductData($images));
 
         return redirect()
             ->route('admin.products.show', $product)
@@ -52,9 +53,9 @@ final class ProgramController extends Controller
         ]);
     }
 
-    public function update(UpdateProductRequest $request, Product $product): RedirectResponse
+    public function update(UpdateProductRequest $request, Product $product, ProductImageStorage $images): RedirectResponse
     {
-        $product->update($request->validated());
+        $product->update($request->validatedProductData($images));
 
         return redirect()
             ->route('admin.products.show', $product)

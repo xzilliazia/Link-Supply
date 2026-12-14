@@ -2,7 +2,7 @@
     <button class="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white" type="submit" form="product-form">{{ $submitLabel }}</button>
 </div>
 
-<form id="product-form" action="{{ $action }}" method="POST" class="space-y-4">
+<form id="product-form" action="{{ $action }}" method="POST" enctype="multipart/form-data" class="space-y-4">
     @csrf
     @if ($method !== 'POST')
         @method($method)
@@ -64,9 +64,13 @@
         </label>
     </div>
 
-    <label class="block text-sm font-medium">Path atau URL gambar
-        <input class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" name="image" value="{{ old('image', $product?->image) }}" required maxlength="2048">
+    <label class="block text-sm font-medium">Foto produk
+        <input class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" type="file" name="image" accept="image/jpeg,image/png,image/webp" @required($method === 'POST')>
+        <span class="mt-1 block text-xs text-gray-500">JPEG, PNG, atau WebP; maksimal 5 MB. Kosongkan saat edit untuk mempertahankan foto saat ini.</span>
     </label>
+    @if ($product?->image)
+        <img class="h-32 w-32 rounded-lg border border-gray-200 object-cover" src="{{ $product->imageUrl() }}" alt="Foto {{ $product->name }}">
+    @endif
 
     <label class="block text-sm font-medium">Deskripsi
         <textarea class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" name="description" rows="5" required>{{ old('description', $product?->description) }}</textarea>

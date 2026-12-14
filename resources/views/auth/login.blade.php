@@ -46,6 +46,7 @@
             <label class="remember"><input type="checkbox" name="remember" value="1"> Ingat saya</label>
             <button type="submit">Masuk</button>
         </form>
+        <a class="back" href="{{ route('register') }}">Belum punya akun? Daftar</a>
         <a class="back" href="{{ route('catalog.index') }}">Kembali ke halaman utama</a>
     </main>
 </body>

@@ -9,7 +9,7 @@
     <div class="product-page__layout">
         <section class="product-page__gallery" aria-label="Foto produk">
             <div class="product-page__gallery-main">
-                <img class="product-page__gallery-image" src="{{ str_starts_with($product->image, 'http') ? $product->image : asset($product->image) }}" alt="{{ $product->name }}" fetchpriority="high" decoding="async">
+                <img class="product-page__gallery-image" src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" fetchpriority="high" decoding="async">
             </div>
         </section>
 

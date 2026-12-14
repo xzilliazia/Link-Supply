@@ -66,13 +66,16 @@
                             <span class="material-symbols-outlined text-primary text-2xl">location_on</span>
                             <h2 class="text-base font-bold text-gray-900">Alamat Pengiriman</h2>
                         </div>
-                        <button id="btnToggleNewAddress" class="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary-dark cursor-pointer bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-border-custom transition-colors">
-                            <span class="material-symbols-outlined text-base">add</span>
-                            <span>Tambah Alamat</span>
-                        </button>
+                        @auth
+                            <button id="btnToggleNewAddress" class="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary-dark cursor-pointer bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-border-custom transition-colors">
+                                <span class="material-symbols-outlined text-base">add</span>
+                                <span>Tambah Alamat</span>
+                            </button>
+                        @endauth
                     </div>
 
-                    <form id="newAddressForm" class="hidden mb-5 p-4 bg-emerald-50/50 border border-border-custom rounded-xl space-y-3">
+                    @auth
+                        <form id="newAddressForm" class="hidden mb-5 p-4 bg-emerald-50/50 border border-border-custom rounded-xl space-y-3">
                         <div class="flex items-center justify-between border-b border-border-custom/40 pb-2">
                             <h3 class="text-xs font-bold text-primary-dark">Tambah Alamat Baru</h3>
                             <button type="button" id="btnCancelNewAddress" class="text-gray-400 hover:text-gray-600 text-xs cursor-pointer">
@@ -119,7 +122,8 @@
                                 Simpan Alamat
                             </button>
                         </div>
-                    </form>
+                        </form>
+                    @endauth
 
                     <div id="paymentAddressList" class="space-y-3"></div>
                 </section>
@@ -201,19 +205,15 @@
                             <span id="summarySubtotal" class="font-bold text-gray-900">Rp 0</span>
                         </div>
                         <div class="flex justify-between text-gray-600">
-                            <span>Biaya Logistik Cold Chain</span>
-                            <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-[11px]">Gratis Ongkir</span>
-                        </div>
-                        <div class="flex justify-between text-gray-600">
-                            <span>Biaya Layanan B2B</span>
-                            <span class="font-medium text-gray-500">Rp 0</span>
+                            <span>Biaya Logistik</span>
+                            <span class="font-medium text-gray-500">Dihitung setelah konfirmasi</span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-gray-100 flex justify-between items-baseline">
                         <div>
-                            <div class="text-xs text-gray-500 font-medium">Total Tagihan</div>
-                            <div class="text-[11px] text-gray-400">Termasuk PPN & Pajak</div>
+                            <div class="text-xs text-gray-500 font-medium">Subtotal Produk</div>
+                            <div class="text-[11px] text-gray-400">Biaya logistik belum termasuk</div>
                         </div>
                         <div id="summaryTotal" class="text-lg sm:text-xl font-extrabold text-primary-dark">
                             Rp 0
@@ -267,28 +267,14 @@
             };
 
             let cart = JSON.parse(localStorage.getItem('linksupply_cart') || '[]');
-            let addresses = JSON.parse(localStorage.getItem('linksupply_addresses') || '[]');
+            const addressStorageKey = @json(auth()->check() ? 'linksupply_addresses_'.auth()->id() : null);
+            const loginUrl = @json(route('login'));
+            const registerUrl = @json(route('register'));
+            let addresses = addressStorageKey ? JSON.parse(localStorage.getItem(addressStorageKey) || '[]') : [];
             let productsData = [];
             let productsLoading = false;
             let productsError = false;
             let productsMessage = '';
-
-            if (addresses.length === 0) {
-                addresses = [
-                    {
-                        id: 'addr_1',
-                        label: 'Gudang Utama',
-                        recipient: 'Mitra Tani Sejahtera (Bpk. Joko)',
-                        phone: '+62 812-3456-7890',
-                        street: 'Jl. Raya Agrobisnis No. 45, RT 02 / RW 05',
-                        city: 'Cianjur',
-                        province: 'Jawa Barat',
-                        postalCode: '43211',
-                        isDefault: true
-                    }
-                ];
-                localStorage.setItem('linksupply_addresses', JSON.stringify(addresses));
-            }
 
             let selectedAddressId = (addresses.find(a => a.isDefault) || addresses[0])?.id || '';
 
@@ -329,12 +315,11 @@
                 let subtotal = 0;
 
                 const itemsHtml = cart.map(item => {
-                    const product = productsData.find(p => p.id === Number(item.id)) || {
-                        name: 'Komoditas Pasokan',
-                        price: item.price || 0,
-                        priceUnit: 'kg',
-                        image: '{{ asset('assets/images/pexels-shvets-production-8900041.jpg') }}'
-                    };
+                    const product = productsData.find(p => p.id === Number(item.id));
+
+                    if (!product) {
+                        return `<div class="py-3 text-sm text-red-600" role="alert">Produk #${escapeHtml(item.id)} tidak ditemukan di katalog. Hapus produk ini dari keranjang.</div>`;
+                    }
 
                     const itemTotal = product.price * item.quantity;
                     totalCount += item.quantity;
@@ -367,6 +352,16 @@
             const renderAddresses = () => {
                 const list = document.getElementById('paymentAddressList');
                 if (!list) return;
+
+                if (!addressStorageKey) {
+                    list.innerHTML = `
+                        <div class="p-4 text-center text-xs text-gray-500 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                            Masuk atau <a class="font-semibold text-primary hover:underline" href="${registerUrl}">daftar</a> untuk mengelola alamat pengiriman.
+                            <a class="font-semibold text-primary hover:underline" href="${loginUrl}">Masuk</a>
+                        </div>
+                    `;
+                    return;
+                }
 
                 if (addresses.length === 0) {
                     list.innerHTML = `
@@ -481,7 +476,7 @@
 
                     addresses.unshift(newAddr);
                     selectedAddressId = newAddr.id;
-                    localStorage.setItem('linksupply_addresses', JSON.stringify(addresses));
+                    localStorage.setItem(addressStorageKey, JSON.stringify(addresses));
                     renderAddresses();
                     toggleAddressForm(false);
                 });
@@ -512,6 +507,10 @@
 
                     if (cart.length === 0) {
                         showFeedback('Keranjang Anda kosong. Tambahkan produk sebelum membuat pesanan.', true);
+                        return;
+                    }
+                    if (!addressStorageKey) {
+                        showFeedback('Masuk atau daftar untuk menyimpan alamat sebelum membuat pesanan.', true);
                         return;
                     }
                     if (productsLoading || productsError) {

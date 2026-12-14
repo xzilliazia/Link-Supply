@@ -1,27 +1,10 @@
-import { state, escapeHtml } from './core.js';
+import { state, escapeHtml, addressStorageKey, setBodyScrollLock } from './core.js';
 import { Toast } from './toast.js';
 
 export const Profile = {
     drawer: null,
 
     init() {
-      if (state.addresses.length === 0) {
-        state.addresses = [
-          {
-            id: 'addr_1',
-            label: 'Gudang Utama',
-            recipient: 'Mitra Tani Sejahtera (Bpk. Joko)',
-            phone: '+62 812-3456-7890',
-            street: 'Jl. Raya Agrobisnis No. 45, RT 02 / RW 05',
-            city: 'Cianjur',
-            province: 'Jawa Barat',
-            postalCode: '43211',
-            isDefault: true
-          }
-        ];
-        this.saveAddresses();
-      }
-
       this.createDrawer();
       const profileBtn = document.getElementById('userProfileBtn');
       if (profileBtn) {
@@ -32,15 +15,29 @@ export const Profile = {
     },
 
     saveAddresses() {
-      localStorage.setItem('linksupply_addresses', JSON.stringify(state.addresses));
+      if (addressStorageKey) {
+        localStorage.setItem(addressStorageKey, JSON.stringify(state.addresses));
+      }
     },
 
     createDrawer() {
       let drawer = document.getElementById('profileDrawer');
       if (!drawer) {
+        const user = window.LINKSUPPLY_USER;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const accountActions = user
+          ? `${user.isAdmin ? '<a class="block rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-emerald-50" href="/admin/products">Kelola produk</a>' : ''}
+              <form action="/logout" method="POST">
+                <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}">
+                <button class="w-full rounded-lg bg-gray-100 px-3 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-gray-200" type="submit">Keluar</button>
+              </form>`
+          : `<div class="flex gap-2">
+              <a class="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-sm font-semibold text-white hover:bg-primary-dark" href="/login">Masuk</a>
+              <a class="flex-1 rounded-lg border border-primary px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-emerald-50" href="/register">Daftar</a>
+            </div>`;
         drawer = document.createElement('div');
         drawer.id = 'profileDrawer';
-        drawer.className = 'fixed inset-0 z-50 overflow-hidden pointer-events-none transition-opacity duration-300 opacity-0';
+        drawer.className = 'app-drawer fixed inset-0 z-50 overflow-hidden pointer-events-none transition-opacity duration-300 opacity-0';
         drawer.innerHTML = `
           <div class="drawer-backdrop absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300"></div>
           <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
@@ -66,13 +63,11 @@ export const Profile = {
                 <div class="p-3.5 bg-gray-50 border border-gray-200 rounded-xl flex items-center justify-between">
                   <div>
                     <div class="text-xs text-gray-400 font-medium">Nama Akun</div>
-                    <div class="font-bold text-gray-800 text-sm">Mitra Tani Sejahtera</div>
-                    <div class="text-xs text-gray-500">mitratani@linksupply.id</div>
+                    <div class="font-bold text-gray-800 text-sm">${user ? escapeHtml(user.name) : 'Belum masuk'}</div>
+                    <div class="text-xs text-gray-500">${user ? escapeHtml(user.email) : 'Masuk atau daftar untuk membuat akun.'}</div>
                   </div>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    Terverifikasi
-                  </span>
                 </div>
+                <div class="space-y-2">${accountActions}</div>
 
                 <div>
                   <div class="flex items-center justify-between mb-3">
@@ -153,6 +148,11 @@ export const Profile = {
           </div>
         `;
 
+        if (!user) {
+          drawer.querySelector('#btnToggleAddAddress')?.remove();
+          drawer.querySelector('#addressForm')?.remove();
+        }
+
         document.body.appendChild(drawer);
 
         const backdrop = drawer.querySelector('.drawer-backdrop');
@@ -177,11 +177,11 @@ export const Profile = {
           }
         };
 
-        toggleBtn.addEventListener('click', () => toggleForm(true));
-        cancelBtn.addEventListener('click', () => toggleForm(false));
-        cancelBtn2.addEventListener('click', () => toggleForm(false));
+        toggleBtn?.addEventListener('click', () => toggleForm(true));
+        cancelBtn?.addEventListener('click', () => toggleForm(false));
+        cancelBtn2?.addEventListener('click', () => toggleForm(false));
 
-        form.addEventListener('submit', (e) => {
+        form?.addEventListener('submit', (e) => {
           e.preventDefault();
           const newAddress = {
             id: 'addr_' + Date.now(),
@@ -209,7 +209,7 @@ export const Profile = {
         });
 
         const addressListEl = drawer.querySelector('#addressList');
-        addressListEl.addEventListener('click', (e) => {
+        addressListEl?.addEventListener('click', (e) => {
           const setDefBtn = e.target.closest('[data-action="set-default-addr"]');
           if (setDefBtn) {
             this.setDefault(setDefBtn.dataset.id);
@@ -228,6 +228,7 @@ export const Profile = {
 
     openDrawer() {
       this.renderAddresses();
+      document.querySelector('#cartDrawer .btn-close-drawer')?.click();
       this.drawer.classList.remove('pointer-events-none', 'opacity-0');
       this.drawer.classList.add('opacity-100');
       const content = this.drawer.querySelector('.drawer-content');
@@ -235,7 +236,7 @@ export const Profile = {
         content.classList.remove('translate-x-full');
         content.classList.add('translate-x-0');
       }
-      document.body.style.overflow = 'hidden';
+      setBodyScrollLock('profile', true);
     },
 
     closeDrawer() {
@@ -246,12 +247,21 @@ export const Profile = {
       }
       this.drawer.classList.remove('opacity-100');
       this.drawer.classList.add('opacity-0', 'pointer-events-none');
-      document.body.style.overflow = '';
+      setBodyScrollLock('profile', false);
     },
 
     renderAddresses() {
       const listEl = this.drawer.querySelector('#addressList');
       if (!listEl) return;
+
+      if (!window.LINKSUPPLY_USER) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center bg-gray-50 border border-dashed border-gray-300 rounded-xl">
+            <p class="text-xs text-gray-500 font-medium">Masuk atau daftar untuk melihat dan mengelola alamat.</p>
+          </div>
+        `;
+        return;
+      }
 
       if (state.addresses.length === 0) {
         listEl.innerHTML = `

@@ -169,6 +169,12 @@ import { setCategoryFilter } from './catalog.js';
       return;
     }
 
+    if (state.notifications.length === 0) {
+      list.textContent = 'Belum ada notifikasi.';
+      updateNotificationBadge();
+      return;
+    }
+
     const notificationStyles = {
       promo: { icon: 'local_offer', color: 'text-primary', background: 'bg-emerald-50 border-emerald-100' },
       delivery: { icon: 'local_shipping', color: 'text-blue-500', background: 'bg-gray-50 border-gray-100' },
@@ -254,7 +260,6 @@ import { setCategoryFilter } from './catalog.js';
           <span class="material-symbols-outlined text-primary text-xl">notifications</span>
           <span class="font-bold text-sm text-gray-800">Notifikasi</span>
         </div>
-        <button id="btnMarkRead" class="text-xs text-primary hover:text-primary-dark font-medium cursor-pointer">Tandai dibaca</button>
       </div>
       <div id="notificationList" class="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar"></div>
     `;
@@ -287,15 +292,6 @@ import { setCategoryFilter } from './catalog.js';
       e.stopPropagation();
       if (panel.classList.contains('hidden')) showPanel();
       else panel.classList.add('hidden');
-    });
-
-    panel.querySelector('#btnMarkRead').addEventListener('click', () => {
-      state.notifications.forEach(notification => {
-        notification.unread = false;
-      });
-      updateNotificationBadge();
-      Toast.show('Semua notifikasi telah ditandai dibaca', 'info', 'done_all');
-      panel.classList.add('hidden');
     });
 
     document.addEventListener('click', (e) => {
@@ -343,27 +339,17 @@ import { setCategoryFilter } from './catalog.js';
     renderNotifications();
 
     try {
-      const result = await fetchApiData('/js/site.json', { signal });
-      const data = result.data;
-      const categories = data?.categories;
-      const notifications = data?.notifications;
+      const result = await fetchApiData('/api/categories', { signal });
+      const categories = result.data;
       if (
         !Array.isArray(categories) ||
-        categories.some(category => !category || typeof category.id !== 'string' || typeof category.label !== 'string' || typeof category.icon !== 'string') ||
-        !Array.isArray(notifications) ||
-        notifications.some(notification => (
-          !notification ||
-          typeof notification.title !== 'string' ||
-          typeof notification.message !== 'string' ||
-          typeof notification.time !== 'string' ||
-          typeof notification.unread !== 'boolean'
-        ))
+        categories.some(category => !category || typeof category.id !== 'string' || typeof category.label !== 'string' || typeof category.icon !== 'string')
       ) {
-        throw new Error('Format data kategori dan notifikasi dari API tidak valid.');
+        throw new Error('Format data kategori dari API tidak valid.');
       }
 
       state.categories = categories;
-      state.notifications = notifications;
+      state.notifications = [];
       state.siteMessage = result.message;
       state.siteLoading = false;
       renderCategories();

@@ -20,6 +20,11 @@ const slideTemplate = (banner) => `
  * @param {{ onCtaClick: (category: string) => void }} options
  */
 export const initSlider = ({ onCtaClick }) => {
+  if (BANNERS.length === 0) {
+    document.getElementById('adSlider')?.remove();
+    return;
+  }
+
   const slider = requireEl('adSlider');
   const track = requireEl('sliderWrapper');
   const dotsEl = requireEl('sliderDots');

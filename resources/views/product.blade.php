@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $product?->name ?? 'Produk tidak ditemukan' }} | LinkSupply</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
@@ -40,8 +41,13 @@
                     LS
                 </div>
                 <div class="user-text hidden sm:flex flex-col">
-                    <span class="text-xs font-bold text-gray-800 leading-tight">Mitra Tani Sejahtera</span>
-                    <span class="text-[10px] text-text-muted leading-tight">Supplier Terverifikasi</span>
+                    @auth
+                        <span class="text-xs font-bold text-gray-800 leading-tight">{{ auth()->user()->name }}</span>
+                        <span class="text-[10px] text-text-muted leading-tight">{{ auth()->user()->email }}</span>
+                    @else
+                        <span class="text-xs font-bold text-gray-800 leading-tight">Profil</span>
+                        <span class="text-[10px] text-text-muted leading-tight">Masuk atau daftar</span>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -79,9 +85,7 @@
                             </a>
                         </div>
                         <ul class="space-y-2 text-sm text-[#1c1c1c]">
-                            <li>Alamat: Jl. Gatau No. 69, Rembang</li>
-                            <li>Telepon: +62 21 555 1234</li>
-                            <li>Email: support@linksupply.id</li>
+                            <li>Informasi kontak belum tersedia.</li>
                         </ul>
                     </div>
                 </div>
@@ -158,6 +162,14 @@
     @endif
     <script type="module" src="{{ asset('js/image-loading.js') }}"></script>
     <script type="module" src="{{ asset('js/app.js') }}"></script>
+    <script>
+        window.LINKSUPPLY_USER = {{ Illuminate\Support\Js::from(auth()->check() ? [
+            'id' => auth()->id(),
+            'name' => auth()->user()->name,
+            'email' => auth()->user()->email,
+            'isAdmin' => auth()->user()->is_admin,
+        ] : null) }};
+    </script>
     <script type="module" src="{{ asset('js/product-page.js') }}"></script>
 </body>
 </html>

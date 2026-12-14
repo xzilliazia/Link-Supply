@@ -30,17 +30,8 @@ class ProductResource extends JsonResource
             'province' => $this->province,
             'rating' => $this->rating,
             'soldCount' => $this->sold_count,
-            'image' => $this->imageUrl(),
+            'image' => $this->resource->imageUrl(),
             'desc' => $this->description,
         ];
-    }
-
-    private function imageUrl(): string
-    {
-        $image = (string) $this->image;
-
-        return str_starts_with($image, '/') || str_starts_with($image, 'http')
-            ? $image
-            : '/'.$image;
     }
 }

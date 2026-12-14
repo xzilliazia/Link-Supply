@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Produk | LinkSupply</title>
+    <meta name="api-token" content="{{ session('api_access_token') }}">
     <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
 </head>
 <body class="min-h-screen bg-gray-50 p-6 text-gray-900">
@@ -17,5 +18,6 @@
             'submitLabel' => 'Simpan Produk',
         ])
     </main>
+    <script type="module" src="{{ asset('js/admin-products.js') }}"></script>
 </body>
 </html>

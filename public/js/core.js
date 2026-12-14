@@ -1,6 +1,67 @@
   /* ==========================================================================
      1. APPLICATION STATE
      ========================================================================== */
+  export const addressStorageKey = window.LINKSUPPLY_USER?.id
+    ? `linksupply_addresses_${window.LINKSUPPLY_USER.id}`
+    : null;
+
+  const bodyScrollLocks = new Set();
+  const bodyScrollUnlockTimers = new Map();
+  let originalBodyScrollStyles = null;
+
+  export const setBodyScrollLock = (owner, shouldLock) => {
+    const body = document.body;
+
+    if (shouldLock) {
+      const unlockTimer = bodyScrollUnlockTimers.get(owner);
+      if (unlockTimer) {
+        clearTimeout(unlockTimer);
+        bodyScrollUnlockTimers.delete(owner);
+      }
+
+      if (bodyScrollLocks.has(owner)) {
+        return;
+      }
+
+      if (bodyScrollLocks.size === 0) {
+        originalBodyScrollStyles = {
+          overflow: body.style.overflow,
+          paddingRight: body.style.paddingRight,
+        };
+        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+        const currentPaddingRight = Number.parseFloat(getComputedStyle(body).paddingRight) || 0;
+
+        body.style.overflow = 'hidden';
+        if (scrollbarWidth > 0) {
+          body.style.paddingRight = `${currentPaddingRight + scrollbarWidth}px`;
+        }
+      }
+
+      bodyScrollLocks.add(owner);
+      return;
+    }
+
+    if (!bodyScrollLocks.has(owner)) {
+      return;
+    }
+
+    const unlockTimer = bodyScrollUnlockTimers.get(owner);
+    if (unlockTimer) {
+      clearTimeout(unlockTimer);
+    }
+
+    bodyScrollUnlockTimers.set(owner, setTimeout(() => {
+      bodyScrollUnlockTimers.delete(owner);
+      if (!bodyScrollLocks.delete(owner) || bodyScrollLocks.size > 0) {
+        return;
+      }
+
+      body.style.overflow = originalBodyScrollStyles?.overflow || '';
+      body.style.paddingRight = originalBodyScrollStyles?.paddingRight || '';
+      originalBodyScrollStyles = null;
+    }, 350));
+  };
+
   export const state = {
     products: [],
     filteredProducts: [],
@@ -22,7 +83,9 @@
     isExpanded: false,
     initialVisibleCount: 24,
     cart: JSON.parse(localStorage.getItem('linksupply_cart') || '[]'),
-    addresses: JSON.parse(localStorage.getItem('linksupply_addresses') || '[]'),
+    addresses: addressStorageKey
+      ? JSON.parse(localStorage.getItem(addressStorageKey) || '[]')
+      : [],
     unreadNotifications: 0
   };
 
