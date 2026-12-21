@@ -43,6 +43,19 @@
             <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required>
             @error('email')<p class="error">{{ $message }}</p>@enderror
 
+            <label for="role">Daftar sebagai</label>
+            <select id="role" name="role" style="width:100%;padding:12px 13px;border:1px solid #d7e0d3;border-radius:10px;font:inherit;background:#fff;">
+                <option value="buyer" @selected(old('role', 'buyer') === 'buyer')>Buyer (Pembeli / Restoran / Distributor)</option>
+                <option value="seller" @selected(old('role') === 'seller')>Supplier / Seller (Petani, Nelayan, Peternak)</option>
+            </select>
+            @error('role')<p class="error">{{ $message }}</p>@enderror
+
+            <label for="location">Kota / Kabupaten (opsional)</label>
+            <input id="location" name="location" type="text" value="{{ old('location') }}" placeholder="Contoh: Sidoarjo" maxlength="150">
+
+            <label for="province">Provinsi (opsional)</label>
+            <input id="province" name="province" type="text" value="{{ old('province') }}" placeholder="Contoh: Jawa Timur" maxlength="100">
+
             <label for="password">Password</label>
             <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
             @error('password')<p class="error">{{ $message }}</p>@enderror

@@ -23,7 +23,12 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'role' => ['nullable', 'string', 'in:buyer,seller'],
+            'location' => ['nullable', 'string', 'max:150'],
+            'province' => ['nullable', 'string', 'max:100'],
         ]);
+
+        $validated['role'] = $validated['role'] ?? User::ROLE_BUYER;
 
         $user = User::query()->create($validated);
 

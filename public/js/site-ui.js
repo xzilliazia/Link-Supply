@@ -316,17 +316,25 @@ import { setCategoryFilter } from './catalog.js';
       document.body.appendChild(btn);
     }
 
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 350) {
+    const scrollPane = document.querySelector('.app-shell__content');
+    const getScrollTop = () => (scrollPane && scrollPane.scrollHeight > scrollPane.clientHeight ? scrollPane.scrollTop : window.scrollY);
+    const updateVisibility = () => {
+      if (getScrollTop() > 350) {
         btn.classList.remove('hidden-btn');
         btn.classList.add('visible');
       } else {
         btn.classList.remove('visible');
         btn.classList.add('hidden-btn');
       }
-    }, { passive: true });
+    };
+
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    scrollPane?.addEventListener('scroll', updateVisibility, { passive: true });
 
     btn.addEventListener('click', () => {
+      if (scrollPane && scrollPane.scrollTop > 0) {
+        scrollPane.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   };

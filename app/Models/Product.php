@@ -15,6 +15,7 @@ class Product extends Model
 
     /** @var list<string> */
     protected $fillable = [
+        'user_id',
         'category_id',
         'name',
         'price',
@@ -29,6 +30,15 @@ class Product extends Model
         'sold_count',
         'image',
         'description',
+        'accepts_bulk',
+        'bulk_min_qty',
+        'is_premium',
+    ];
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'accepts_bulk' => false,
+        'is_premium' => false,
     ];
 
     /** @return array<string, string> */
@@ -39,7 +49,16 @@ class Product extends Model
             'min_order' => 'integer',
             'stock' => 'integer',
             'rating' => 'float',
+            'accepts_bulk' => 'boolean',
+            'bulk_min_qty' => 'integer',
+            'is_premium' => 'boolean',
         ];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function seller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /** @return BelongsTo<Category, $this> */

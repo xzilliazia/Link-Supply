@@ -25,16 +25,36 @@ export const Profile = {
       if (!drawer) {
         const user = window.LINKSUPPLY_USER;
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
-        const accountActions = user
-          ? `${user.isAdmin ? '<a class="block rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-emerald-50" href="/admin/products">Kelola produk</a>' : ''}
-              <form action="/logout" method="POST">
-                <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}">
-                <button class="w-full rounded-lg bg-gray-100 px-3 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-gray-200" type="submit">Keluar</button>
-              </form>`
+        const topAccountActions = user
+          ? (user.isAdmin
+              ? '<a class="block rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-emerald-50" href="/admin/products">Kelola produk</a>'
+              : '')
           : `<div class="flex gap-2">
               <a class="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-sm font-semibold text-white hover:bg-primary-dark" href="/login">Masuk</a>
               <a class="flex-1 rounded-lg border border-primary px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-emerald-50" href="/register">Daftar</a>
             </div>`;
+        const instantPayCard = `
+          <a href="/instant-pay" class="profile-instantpay-link">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary text-2xl">shield</span>
+              <div>
+                <div class="text-sm font-bold text-gray-900">InstantPay</div>
+                <div class="text-xs text-gray-600">Pembayaran terjadwal &amp; escrow</div>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-400 text-xl">chevron_right</span>
+          </a>`;
+        const logoutFooter = user
+          ? `<div class="profile-drawer-footer">
+              <form action="/logout" method="POST">
+                <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}">
+                <button class="profile-logout-btn" type="submit">
+                  <span class="material-symbols-outlined text-lg">logout</span>
+                  <span>Keluar</span>
+                </button>
+              </form>
+            </div>`
+          : '';
         drawer = document.createElement('div');
         drawer.id = 'profileDrawer';
         drawer.className = 'app-drawer fixed inset-0 z-50 overflow-hidden pointer-events-none transition-opacity duration-300 opacity-0';
@@ -50,7 +70,7 @@ export const Profile = {
                   </div>
                   <div>
                     <h3 class="text-base sm:text-lg font-bold text-gray-900 leading-tight">Profil Pengguna</h3>
-                    <p class="text-xs text-text-muted">Kelola alamat & info akun</p>
+                    <p class="text-xs text-text-muted">InstantPay, alamat &amp; akun</p>
                   </div>
                 </div>
                 <button class="btn-close-profile text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer" aria-label="Tutup Profil">
@@ -67,7 +87,9 @@ export const Profile = {
                     <div class="text-xs text-gray-500">${user ? escapeHtml(user.email) : 'Masuk atau daftar untuk membuat akun.'}</div>
                   </div>
                 </div>
-                <div class="space-y-2">${accountActions}</div>
+                ${topAccountActions ? `<div class="space-y-2">${topAccountActions}</div>` : ''}
+
+                <div>${instantPayCard}</div>
 
                 <div>
                   <div class="flex items-center justify-between mb-3">
@@ -144,6 +166,7 @@ export const Profile = {
                 </div>
 
               </div>
+              ${logoutFooter}
             </div>
           </div>
         `;

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4b927763-1801-4019-a430-c910a8e4bd70",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\Web Bersama-sama\\Link-Supply\\.archify\\architecture-link-supply-20261220-173500\\candidate.json",
+  "output": "E:\\Web Bersama-sama\\Link-Supply\\.archify\\architecture-link-supply-20261220-173500\\link-supply-architecture.html",
+  "specification": {
+    "sha256": "3104dd78d97ff88814941cd63952d0343c921598067e2f248dc810d053eda40e",
+    "bytes": 9322
+  },
+  "artifact": {
+    "sha256": "c3534798fb162ac2ded4ef8b5211ca10644b35ea87b355e4c7eac4fa70a02d2f",
+    "bytes": 954105
+  }
+}

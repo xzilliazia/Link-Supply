@@ -183,6 +183,39 @@ import { Toast } from './toast.js';
     renderProducts();
   };
 
+  const updateSortUI = (sortValue) => {
+    const sortSelect = document.getElementById('sortProducts');
+    if (sortSelect) sortSelect.value = sortValue;
+
+    const sortList = document.getElementById('sortFilterList');
+    if (!sortList) return;
+
+    let activeText = 'Rekomendasi';
+    sortList.querySelectorAll('button[data-sort]').forEach(btn => {
+      const isMatch = btn.dataset.sort === sortValue;
+      btn.classList.toggle('is-active', isMatch);
+      if (isMatch) activeText = btn.textContent.trim();
+    });
+
+    const sortLabel = document.getElementById('sortActiveLabel');
+    if (sortLabel) sortLabel.textContent = activeText;
+  };
+
+  const updateLocationUI = (loc) => {
+    const locationText = document.querySelector('.location span:last-child');
+    if (locationText) locationText.textContent = loc === 'all' ? 'Lokasi' : loc;
+
+    const locLabel = document.getElementById('locationActiveLabel');
+    if (locLabel) locLabel.textContent = loc === 'all' ? 'Semua' : loc;
+
+    const inlineList = document.getElementById('locationFilterList');
+    if (inlineList) {
+      inlineList.querySelectorAll('button[data-loc]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.loc === loc);
+      });
+    }
+  };
+
   const resetAllFilters = () => {
     state.currentCategory = 'all';
     state.currentLocation = 'all';
@@ -190,49 +223,46 @@ import { Toast } from './toast.js';
     state.currentSort = 'default';
     state.isExpanded = false;
 
-    // Reset Search Input
     const searchInput = document.querySelector('.search-bar input');
     if (searchInput) searchInput.value = '';
 
-    // Reset Sort select
-    const sortSelect = document.getElementById('sortProducts');
-    if (sortSelect) sortSelect.value = 'default';
-
-    // Reset Location text
-    const locationText = document.querySelector('.location span:last-child');
-    if (locationText) locationText.textContent = 'Lokasi';
-
+    updateSortUI('default');
+    updateLocationUI('all');
     setCategoryFilter('all');
     Toast.show('Filter berhasil direset', 'info', 'restart_alt');
   };
 
 
   /* ==========================================================================
-     9. LOCATION SELECTOR
+     9. LOCATION SELECTOR (Inline Sidebar Dropdown or Legacy Popover)
      ========================================================================== */
   const renderLocationOptions = () => {
-    const dropdown = state.locationDropdown;
-    if (!dropdown) return;
-    dropdown.replaceChildren();
-    const heading = document.createElement('div');
-    heading.className = 'text-[11px] font-bold text-gray-400 px-3 py-1 uppercase tracking-wider';
-    heading.textContent = 'Pilih Wilayah';
-    dropdown.appendChild(heading);
+    const container = document.getElementById('locationFilterList') || state.locationDropdown;
+    if (!container) return;
+    const isInline = container.id === 'locationFilterList';
+    container.replaceChildren();
+
+    if (!isInline) {
+      const heading = document.createElement('div');
+      heading.className = 'text-[11px] font-bold text-gray-400 px-3 py-1 uppercase tracking-wider';
+      heading.textContent = 'Pilih Wilayah';
+      container.appendChild(heading);
+    }
 
     if (state.productsLoading) {
       const loading = document.createElement('div');
-      loading.className = 'px-3 py-2 text-xs text-gray-500';
+      loading.className = 'px-2 py-2 text-xs text-gray-500';
       loading.setAttribute('role', 'status');
       loading.textContent = 'Memuat wilayah...';
-      dropdown.appendChild(loading);
+      container.appendChild(loading);
       return;
     }
     if (state.productsError) {
       const error = document.createElement('div');
-      error.className = 'px-3 py-2 text-xs text-red-600';
+      error.className = 'px-2 py-2 text-xs text-red-600';
       error.setAttribute('role', 'alert');
       error.textContent = state.productsMessage;
-      dropdown.appendChild(error);
+      container.appendChild(error);
       return;
     }
 
@@ -243,14 +273,31 @@ import { Toast } from './toast.js';
     locations.forEach(location => {
       const option = document.createElement('button');
       option.type = 'button';
-      option.className = 'w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-md font-medium cursor-pointer';
+      option.className = isInline
+        ? `app-filter-option ${state.currentLocation === location.id ? 'is-active' : ''}`
+        : 'w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-md font-medium cursor-pointer';
       option.dataset.loc = location.id;
       option.textContent = location.label;
-      dropdown.appendChild(option);
+      container.appendChild(option);
     });
   };
 
   const initLocationSelector = () => {
+    const inlineList = document.getElementById('locationFilterList');
+    if (inlineList) {
+      renderLocationOptions();
+      inlineList.addEventListener('click', (e) => {
+        const option = e.target.closest('button[data-loc]');
+        if (!option) return;
+        const loc = option.dataset.loc;
+        state.currentLocation = loc;
+        updateLocationUI(loc);
+        renderProducts();
+        Toast.show(`Wilayah: <strong>${loc === 'all' ? 'Semua Wilayah' : loc}</strong>`, 'info', 'location_on');
+      });
+      return;
+    }
+
     const locBtn = document.querySelector('.location');
     if (!locBtn) return;
 
@@ -277,10 +324,7 @@ import { Toast } from './toast.js';
       if (option) {
         const loc = option.dataset.loc;
         state.currentLocation = loc;
-        const locLabel = locBtn.querySelector('span:last-child');
-        if (locLabel) {
-          locLabel.textContent = loc === 'all' ? 'Lokasi' : loc;
-        }
+        updateLocationUI(loc);
         dropdown.classList.add('hidden');
         renderProducts();
         Toast.show(`Menampilkan pasokan wilayah: <strong>${loc === 'all' ? 'Semua Wilayah' : loc}</strong>`, 'info', 'location_on');
@@ -307,7 +351,9 @@ import { Toast } from './toast.js';
 
     // Add Clear Button to Search Bar
     if (searchBar && searchInput) {
+      const hasProductGrid = Boolean(document.getElementById('productGrid'));
       const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
       clearBtn.className = 'clear-search-btn text-gray-400 hover:text-gray-600 p-1 mr-1 hidden cursor-pointer';
       clearBtn.innerHTML = '<span class="material-symbols-outlined text-base">close</span>';
       searchBar.insertBefore(clearBtn, searchBtn);
@@ -316,16 +362,44 @@ import { Toast } from './toast.js';
         clearBtn.classList.toggle('hidden', searchInput.value.trim().length === 0);
       };
 
+      const syncSearchUrl = (query) => {
+        const url = new URL(window.location.href);
+        const trimmed = query.trim();
+        if (trimmed) {
+          url.searchParams.set('q', trimmed);
+        } else {
+          url.searchParams.delete('q');
+        }
+        window.history.replaceState({}, '', url);
+      };
+
       const handleSearch = () => {
+        const trimmed = searchInput.value.trim();
+        if (!hasProductGrid) {
+          window.location.assign(trimmed ? `/?q=${encodeURIComponent(trimmed)}` : '/');
+          return;
+        }
+
         state.searchQuery = searchInput.value;
         updateClearButton();
+        syncSearchUrl(trimmed);
         renderProducts();
       };
+
+      if (hasProductGrid) {
+        const initialQuery = new URLSearchParams(window.location.search).get('q');
+        if (initialQuery && initialQuery.trim() !== '') {
+          searchInput.value = initialQuery;
+          state.searchQuery = initialQuery;
+        }
+      }
+      updateClearButton();
 
       searchInput.addEventListener('input', updateClearButton);
 
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
+          e.preventDefault();
           handleSearch();
         }
       });
@@ -337,16 +411,31 @@ import { Toast } from './toast.js';
       clearBtn.addEventListener('click', () => {
         searchInput.value = '';
         clearBtn.classList.add('hidden');
-        state.searchQuery = '';
-        renderProducts();
+        if (hasProductGrid) {
+          state.searchQuery = '';
+          syncSearchUrl('');
+          renderProducts();
+        }
         searchInput.focus();
       });
     }
 
-    // Sort Dropdown
+    // Sort Dropdown (select or inline sidebar accordion)
     if (sortSelect) {
       sortSelect.addEventListener('change', (e) => {
         state.currentSort = e.target.value;
+        updateSortUI(state.currentSort);
+        renderProducts();
+      });
+    }
+
+    const sortList = document.getElementById('sortFilterList');
+    if (sortList) {
+      sortList.addEventListener('click', (e) => {
+        const option = e.target.closest('button[data-sort]');
+        if (!option) return;
+        state.currentSort = option.dataset.sort;
+        updateSortUI(state.currentSort);
         renderProducts();
       });
     }
@@ -426,6 +515,9 @@ export const initCatalog = (signal) => {
     state.productsError = false;
     state.productsMessage = 'Katalog produk berhasil dimuat.';
     renderLocationOptions();
+    if (state.searchQuery.trim() !== '') {
+      renderProducts();
+    }
     return Promise.resolve();
   }
   return loadProducts(signal);

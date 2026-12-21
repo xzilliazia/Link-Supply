@@ -12,10 +12,10 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     
-    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v={{ filemtime(public_path('css/tailwind.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
 </head>
-<body class="font-sans text-text-main text-sm antialiased bg-fixed bg-cover bg-center bg-no-repeat min-h-screen" style="background-color: var(--bg-main);">
+<body class="has-sidebar-shell font-sans text-text-main text-sm antialiased bg-fixed bg-cover bg-center bg-no-repeat min-h-screen" style="background-color: var(--bg-main);">
 
     <div id="pageLoader" class="page-loader" role="status" aria-live="polite">
         <span class="page-loader__spinner" aria-hidden="true"></span>
@@ -53,70 +53,16 @@
     </script>
 
     <!-- Navbar Begin -->
-    <header class="navbar sticky top-0 z-50 w-full bg-white border-b border-gray-200 px-4 sm:px-6 md:px-8 py-2.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 shadow-sm">
-        <div class="logo-area flex items-center gap-1 shrink-0 order-1">
-            <span class="material-symbols-outlined text-primary text-3xl sm:text-4xl select-none">eco</span>
-            <div class="brand text-xl sm:text-2xl font-extrabold flex items-center tracking-tight">
-                <span class="brand-link text-primary">Link</span><span class="brand-supply text-[#1c1c1c]">Supply.</span>
-            </div>
-        </div>
-        
-        <div class="search-bar flex items-center flex-1 w-full md:w-auto md:max-w-[800px] order-3 md:order-2 my-1 md:my-0 md:mx-4 border border-primary-dark rounded-lg p-0.5 pl-2.5 bg-white shadow-inner focus-within:ring-2 focus-within:ring-primary/20">
-            <span class="material-symbols-outlined text-text-muted text-xl select-none">search</span>
-            <input type="text" placeholder="Cari produk, kategori, atau merek" class="flex-1 border-none bg-transparent py-2 px-2.5 outline-none font-sans text-text-main text-xs sm:text-sm">
-            <button class="btn-cari bg-primary text-white font-medium text-xs sm:text-sm py-2 px-3.5 sm:px-5 rounded-md hover:bg-primary-dark transition-colors duration-200 cursor-pointer shrink-0">Cari</button>
-        </div>
+    @include('partials.navbar')
 
-        <div class="nav-actions flex items-center gap-3 sm:gap-5 order-2 md:order-3 shrink-0">
-            <div class="location hidden md:flex items-center gap-1 text-text-muted text-xs border-r border-border-custom pr-4 lg:pr-6 select-none">
-                <span class="material-symbols-outlined text-lg">location_on</span>
-                <span>Lokasi</span>
-            </div>
-            <div class="icon-group flex items-center gap-3 sm:gap-4 text-primary border-r-0 md:border-r border-gray-200 md:pr-4 lg:pr-6">
-                <span class="material-symbols-outlined icon-btn cursor-pointer text-xl sm:text-2xl hover:opacity-80 transition-opacity select-none">notifications</span>
-                <span class="material-symbols-outlined icon-btn cursor-pointer text-xl sm:text-2xl hover:opacity-80 transition-opacity select-none">shopping_cart</span>
-            </div>
-            <div class="user-profile flex items-center gap-2 text-primary cursor-pointer select-none hover:opacity-90 transition-opacity" id="userProfileBtn">
-                <div class="w-8 h-8 rounded-full bg-emerald-100 text-primary-dark flex items-center justify-center font-bold text-xs border border-border-custom shadow-xs">
-                    LS
-                </div>
-                <div class="user-text hidden sm:flex flex-col">
-                    @auth
-                        <span class="text-xs font-bold text-gray-800 leading-tight">{{ auth()->user()->name }}</span>
-                        <span class="text-[10px] text-text-muted leading-tight">{{ auth()->user()->email }}</span>
-                    @else
-                        <span class="text-xs font-bold text-gray-800 leading-tight">Profil</span>
-                        <span class="text-[10px] text-text-muted leading-tight">Masuk atau daftar</span>
-                    @endauth
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <div class="wrapper w-full max-w-[1400px] mx-auto min-h-screen relative pb-20">
-        <main class="main-content p-3 sm:p-5 md:p-8">
-            <section class="catalog-heading" aria-labelledby="catalogHeading">
+    <div class="app-shell">
+        @include('partials.sidebar', ['showFilters' => true])
+        <div class="app-shell__content custom-scrollbar wrapper w-full relative">
+            <main class="main-content p-3 sm:p-5 md:p-8 pb-12">
+            <section class="catalog-heading mb-5" aria-labelledby="catalogHeading">
                 <h1 id="catalogHeading">Pasokan untuk kebutuhan usaha Anda</h1>
                 <p>Temukan produk dan bandingkan penawaran dari pemasok lokal.</p>
             </section>
-
-            <div class="catalog-toolbar flex items-center gap-3 mb-4">
-            <section class="category-pills flex flex-1 min-w-0 gap-1.5 sm:gap-2 overflow-x-auto py-1 scrollbar-none" aria-label="Filter kategori">
-                <span class="py-2 text-xs text-gray-500" role="status">Memuat kategori...</span>
-            </section>
-                <div class="sort-box flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600 shrink-0">
-                    <span class="material-symbols-outlined text-lg sm:text-xl text-gray-500">sort</span>
-                    <label for="sortProducts" class="hidden sm:inline font-medium">Urutkan:</label>
-                    <select id="sortProducts" class="py-1.5 sm:py-2 pl-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-gray-800 text-xs sm:text-sm cursor-pointer outline-none focus:border-primary-dark shadow-xs">
-                        <option value="default">Rekomendasi</option>
-                        <option value="price-low">Harga Terendah</option>
-                        <option value="price-high">Harga Tertinggi</option>
-                        <option value="name-az">Nama A - Z</option>
-                        <option value="name-za">Nama Z - A</option>
-                        <option value="rating-high">Rating Tertinggi</option>
-                    </select>
-                </div>
-            </div>
 
             <div class="product-area">
                 <div class="grid-container grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-3 mb-5" id="productGrid">
@@ -160,9 +106,7 @@
                     </button>
                 </div>
             </div>
-        </main>
-    </div>
-    <!-- Main Wrapper End -->
+            </main>
 
     <!-- Footer Section Begin -->
     <footer class="footer bg-[#f3f6fa] pt-12 sm:pt-16 pb-0 border-t border-[#e1e7ec] w-full">
@@ -255,6 +199,9 @@
         </div>
     </footer>
     <!-- Footer Section End -->
+        </div>
+    </div>
+    <!-- Main Wrapper End -->
 
     <!-- Link Interactive Application Script -->
     <script>
@@ -267,6 +214,6 @@
         ] : null) }};
     </script>
     <script type="module" src="{{ asset('js/image-loading.js') }}"></script>
-    <script type="module" src="{{ asset('js/app.js') }}"></script>
+    <script type="module" src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
 </body>
 </html>

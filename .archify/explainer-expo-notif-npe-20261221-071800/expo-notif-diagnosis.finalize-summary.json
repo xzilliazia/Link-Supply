@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\Web Bersama-sama\\Link-Supply\\.archify\\explainer-expo-notif-npe-20261221-071800\\candidate.archify.md",
+    "sha256": "975c970e07afde36a1a9f11a1ff06ff31228c19ce5b01984becfb1c612ec4170",
+    "bytes": 7104
+  },
+  "artifact": {
+    "path": "E:\\Web Bersama-sama\\Link-Supply\\.archify\\explainer-expo-notif-npe-20261221-071800\\expo-notif-diagnosis.html",
+    "sha256": "5a73857aaceaf1fca2e4dec92c210962f1a624f93f848b09667bc885f95aba44",
+    "bytes": 616316
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\Web Bersama-sama\\Link-Supply\\.archify\\explainer-expo-notif-npe-20261221-071800\\expo-notif-diagnosis.finalize.json",
+    "summaryReceipt": "E:\\Web Bersama-sama\\Link-Supply\\.archify\\explainer-expo-notif-npe-20261221-071800\\expo-notif-diagnosis.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4897,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

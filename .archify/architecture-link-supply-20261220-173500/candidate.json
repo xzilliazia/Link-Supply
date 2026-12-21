@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arsitektur Codebase Link-Supply",
+    "locale": "id",
+    "output": ".archify/architecture-link-supply-20261220-173500/link-supply-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/xzilliazia/Link-Supply.git",
+      "provider": "github",
+      "revision": "1e8af5427fac002bb16e4832cd61a01a68bac02f"
+    }
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Browser Pengguna",
+      "sublabel": "Pembeli & Admin",
+      "pos": [40, 220],
+      "size": [156, 60],
+      "explanation": "Menjalankan storefront katalog, halaman detail produk, checkout dengan keranjang di LocalStorage, serta panel admin produk.",
+      "sources": [
+        { "path": "public/js/app.js", "line": 1, "end_line": 40 },
+        { "path": "public/js/api.js", "line": 1, "end_line": 30 },
+        { "path": "public/js/admin-products.js", "line": 1, "end_line": 53 }
+      ]
+    },
+    {
+      "id": "blade_ui",
+      "type": "frontend",
+      "label": "Blade Views & JS",
+      "sublabel": "SSR + public/js/*",
+      "tag": "Tailwind v4",
+      "pos": [306, 214],
+      "size": [168, 72],
+      "explanation": "Template Blade merender HTML awal dengan bootstrap Js::from serta menyisipkan meta api-token untuk form admin; modul JS di public/js/* memanggil endpoint /api/*.",
+      "sources": [
+        { "path": "resources/views/catalog.blade.php", "line": 260, "end_line": 271 },
+        { "path": "resources/views/payment.blade.php", "line": 539, "end_line": 573 },
+        { "path": "resources/views/admin/products/create.blade.php", "line": 7, "end_line": 23 }
+      ]
+    },
+    {
+      "id": "web_controllers",
+      "type": "backend",
+      "label": "Web & Admin Routes",
+      "sublabel": "Catalog, Product, Program, Seo",
+      "pos": [536, 60],
+      "size": [206, 60],
+      "explanation": "Menangani halaman katalog, detail produk dengan canonical slug 301, checkout, sitemap XML, autentikasi sesi, serta CRUD admin produk di /admin/products.",
+      "sources": [
+        { "path": "routes/web.php", "line": 12, "end_line": 36 },
+        { "path": "app/Http/Controllers/CatalogController.php", "line": 10, "end_line": 24 },
+        { "path": "app/Http/Controllers/ProgramController.php", "line": 13, "end_line": 79 }
+      ]
+    },
+    {
+      "id": "api_controllers",
+      "type": "backend",
+      "label": "REST API Routes",
+      "sublabel": "/api/products, categories, orders",
+      "pos": [536, 380],
+      "size": [216, 60],
+      "explanation": "Menyediakan JSON API untuk katalog, kategori, pembuatan pesanan (throttle 10/menit), login/refresh/logout JWT, serta mutasi produk khusus admin.",
+      "sources": [
+        { "path": "routes/api.php", "line": 11, "end_line": 37 },
+        { "path": "app/Http/Controllers/ProductsApiController.php", "line": 15, "end_line": 86 },
+        { "path": "app/Http/Controllers/CheckoutController.php", "line": 11, "end_line": 39 }
+      ]
+    },
+    {
+      "id": "auth_security",
+      "type": "security",
+      "label": "Auth & Otorisasi",
+      "sublabel": "Session Gate + HS256 JWT",
+      "tag": "is_admin",
+      "pos": [551, 214],
+      "size": [176, 72],
+      "explanation": "Web memakai sesi Laravel plus Gate manage-products; API memakai firebase/php-jwt HS256 melalui middleware AuthenticateJwt dan EnsureAdmin. Login web admin juga menerbitkan JWT ke sesi.",
+      "sources": [
+        { "path": "app/Services/JwtTokenService.php", "line": 12, "end_line": 67 },
+        { "path": "app/Http/Middleware/AuthenticateJwt.php", "line": 13, "end_line": 51 },
+        { "path": "app/Providers/AppServiceProvider.php", "line": 24, "end_line": 33 }
+      ]
+    },
+    {
+      "id": "domain_services",
+      "type": "backend",
+      "label": "Services & Actions",
+      "sublabel": "Catalog, CreateOrder, Storage",
+      "pos": [1060, 220],
+      "size": [191, 60],
+      "explanation": "ProductCatalog menyatukan query filter dan eager-loading kategori; CreateOrderAction mengunci baris stok (lockForUpdate) dan membuat Order + OrderItem dalam satu transaksi; ProductImageStorage menyimpan upload foto.",
+      "sources": [
+        { "path": "app/Services/ProductCatalog.php", "line": 9, "end_line": 54 },
+        { "path": "app/Actions/CreateOrderAction.php", "line": 10, "end_line": 104 },
+        { "path": "app/Services/ProductImageStorage.php", "line": 8, "end_line": 20 }
+      ]
+    },
+    {
+      "id": "database",
+      "type": "database",
+      "label": "Database Eloquent",
+      "sublabel": "SQLite default / MySQL",
+      "tag": "5 Tabel Inti",
+      "pos": [1403, 126],
+      "size": [174, 72],
+      "explanation": "Menyimpan tabel users (dengan is_admin), categories, products, orders, dan order_items via Eloquent dengan preventLazyLoading aktif di non-production.",
+      "sources": [
+        { "path": "config/database.php", "line": 20, "end_line": 45 },
+        { "path": "app/Models/Product.php", "line": 12, "end_line": 55 },
+        { "path": "app/Models/Order.php", "line": 9, "end_line": 58 }
+      ]
+    },
+    {
+      "id": "cache_store",
+      "type": "database",
+      "label": "Cache Revokasi JWT",
+      "sublabel": "jwt:revoked:{jti}",
+      "pos": [840, 220],
+      "size": [178, 60],
+      "explanation": "Menyimpan daftar jti JWT yang dicabut saat logout atau refresh sampai waktu kedaluwarsa token berakhir (default CACHE_STORE=database).",
+      "sources": [
+        { "path": "config/cache.php", "line": 18, "end_line": 48 },
+        { "path": "app/Services/JwtTokenService.php", "line": 47, "end_line": 67 }
+      ]
+    },
+    {
+      "id": "public_storage",
+      "type": "cloud",
+      "label": "Public Disk Storage",
+      "sublabel": "storage/app/public/products",
+      "pos": [1403, 310],
+      "size": [185, 60],
+      "explanation": "Menyimpan gambar produk yang diunggah lewat admin web maupun REST API dan menyajikan URL gambar serta fallback WebP.",
+      "sources": [
+        { "path": "app/Services/ProductImageStorage.php", "line": 8, "end_line": 20 },
+        { "path": "app/Models/Product.php", "line": 57, "end_line": 99 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Runtime Laravel 13 (PHP 8.4+)",
+      "wraps": [
+        "blade_ui",
+        "web_controllers",
+        "api_controllers",
+        "auth_security",
+        "domain_services",
+        "database",
+        "cache_store",
+        "public_storage"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "browser-to-blade",
+      "from": "browser",
+      "to": "blade_ui",
+      "label": "HTTP / HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "blade-to-web",
+      "from": "blade_ui",
+      "to": "web_controllers",
+      "label": "SSR & form sesi",
+      "variant": "emphasis"
+    },
+    {
+      "id": "blade-to-api",
+      "from": "blade_ui",
+      "to": "api_controllers",
+      "label": "fetch JSON + Bearer",
+      "variant": "emphasis"
+    },
+    {
+      "id": "auth-guards-web",
+      "from": "auth_security",
+      "to": "web_controllers",
+      "label": "Session + Gate",
+      "variant": "security"
+    },
+    {
+      "id": "auth-guards-api",
+      "from": "auth_security",
+      "to": "api_controllers",
+      "label": "JWT + is_admin",
+      "variant": "security"
+    },
+    {
+      "id": "auth-to-cache",
+      "from": "auth_security",
+      "to": "cache_store",
+      "label": "cek/cabut jti",
+      "variant": "dashed"
+    },
+    {
+      "id": "web-to-services",
+      "from": "web_controllers",
+      "to": "domain_services",
+      "label": "katalog & upload"
+    },
+    {
+      "id": "api-to-services",
+      "from": "api_controllers",
+      "to": "domain_services",
+      "label": "katalog, order, upload"
+    },
+    {
+      "id": "services-to-db",
+      "from": "domain_services",
+      "to": "database",
+      "label": "Eloquent + TX stok",
+      "variant": "emphasis"
+    },
+    {
+      "id": "services-to-storage",
+      "from": "domain_services",
+      "to": "public_storage",
+      "label": "simpan foto",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Frontend & Legacy",
+      "items": [
+        "UI aktif dirender via Blade + public/js/* (keranjang di LocalStorage)",
+        "Folder src/ adalah prototipe JS/CSS lama yang tidak lagi dimuat Blade",
+        "Form admin di public/js/admin-products.js memanggil /api/products memakai JWT sesi"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Domain & Persistensi",
+      "items": [
+        "ProductCatalog memuat eager-loading category; preventLazyLoading aktif di non-prod",
+        "CreateOrderAction memvalidasi min_order & stok dengan lockForUpdate() dalam DB::transaction",
+        "UpdateOrderAction & DeleteOrderAction sudah ada di app/Actions namun belum terhubung ke route"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Keamanan & Catatan Repo",
+      "items": [
+        "Web admin memakai auth + Gate manage-products; API mutasi memakai AuthenticateJwt + EnsureAdmin",
+        "Checkout POST /api/orders masih publik (throttle:10,1) tanpa payment gateway nyata",
+        "README.md dan AGENTS.md masih mengandung merge conflict marker yang ter-commit"
+      ]
+    }
+  ]
+}

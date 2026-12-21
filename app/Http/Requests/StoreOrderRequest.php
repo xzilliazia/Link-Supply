@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreOrderRequest extends FormRequest
@@ -17,7 +18,7 @@ class StoreOrderRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -36,7 +37,9 @@ class StoreOrderRequest extends FormRequest
             'shipping_postal_code' => ['nullable', 'string', 'max:10'],
 
             // Payment
-            'payment_method' => ['required', 'string', 'in:gopay,shopeepay,indomaret,transfer_bca,transfer_mandiri,transfer_bri,dana,ovo,cod'],
+            'payment_method' => ['required', 'string', 'in:gopay,shopeepay,indomaret,transfer_bca,transfer_mandiri,transfer_bri,transfer_bni,dana,ovo,cod,instant_pay'],
+            'logistics_partner_id' => ['nullable', 'integer', 'exists:logistics_partners,id'],
+            'apply_platform_fee' => ['nullable', 'boolean'],
 
             // Optional
             'notes' => ['nullable', 'string', 'max:1000'],

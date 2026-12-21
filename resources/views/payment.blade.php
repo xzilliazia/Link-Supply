@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Pembayaran & Checkout - Link Supply</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
@@ -135,10 +136,43 @@
                     </div>
 
                     <div class="space-y-3" id="paymentMethodsList">
-                        
-                        <label class="payment-option flex items-center justify-between p-4 border-2 border-primary bg-emerald-50/30 rounded-xl cursor-pointer transition-all shadow-2xs" data-method="gopay">
+                        @php
+                            $instantPayActive = auth()->check() && auth()->user()->instant_pay_enabled;
+                        @endphp
+
+                        @auth
+                            @if ($instantPayActive)
+                                <label class="payment-option flex items-center justify-between p-4 border-2 border-primary bg-emerald-50/30 rounded-xl cursor-pointer transition-all shadow-2xs" data-method="instant_pay">
+                                    <div class="flex items-center gap-3.5">
+                                        <input type="radio" name="paymentMethod" value="instant_pay" checked class="text-primary focus:ring-primary h-4.5 w-4.5 cursor-pointer">
+                                        <div class="w-12 h-10 bg-white border border-emerald-200 rounded-lg flex items-center justify-center p-1.5 shrink-0 shadow-2xs">
+                                            <span class="material-symbols-outlined text-primary text-2xl">shield</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-gray-900 text-xs sm:text-sm">InstantPay Escrow</div>
+                                            <div class="text-[11px] text-gray-600">
+                                                {{ strtoupper(auth()->user()->instant_pay_frequency) }} pukul {{ auth()->user()->instant_pay_time }}
+                                                via {{ config('supplylink.payment_methods.'.auth()->user()->instant_pay_method, auth()->user()->instant_pay_method) }}
+                                                · Seller terpilih otomatis per produk
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full">Escrow Otomatis</span>
+                                </label>
+                            @else
+                                <div class="p-3.5 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/40 flex items-center justify-between gap-3 text-xs">
+                                    <div class="flex items-center gap-2 text-gray-700">
+                                        <span class="material-symbols-outlined text-primary text-xl">shield</span>
+                                        <span>Ingin bayar terjadwal &amp; dana aman di Escrow per Seller?</span>
+                                    </div>
+                                    <a href="{{ route('instant-pay.index') }}" class="font-bold text-primary hover:underline shrink-0">Konfigurasi InstantPay &rarr;</a>
+                                </div>
+                            @endif
+                        @endauth
+
+                        <label class="payment-option flex items-center justify-between p-4 {{ $instantPayActive ? 'border border-gray-200 hover:border-border-custom bg-white' : 'border-2 border-primary bg-emerald-50/30' }} rounded-xl cursor-pointer transition-all shadow-2xs" data-method="gopay">
                             <div class="flex items-center gap-3.5">
-                                <input type="radio" name="paymentMethod" value="gopay" checked class="text-primary focus:ring-primary h-4.5 w-4.5 cursor-pointer">
+                                <input type="radio" name="paymentMethod" value="gopay" @checked(! $instantPayActive) class="text-primary focus:ring-primary h-4.5 w-4.5 cursor-pointer">
                                 <div class="w-12 h-10 bg-white border border-gray-200 rounded-lg flex items-center justify-center p-1.5 shrink-0 shadow-2xs">
                                     <img src="{{ asset('assets/images/gopay-seeklogo.png') }}" alt="GoPay" class="h-6 w-auto object-contain">
                                 </div>
@@ -209,6 +243,21 @@
                             <span class="font-medium text-gray-500">Dihitung setelah konfirmasi</span>
                         </div>
                     </div>
+
+                    @if (isset($logisticsPartners) && $logisticsPartners->isNotEmpty())
+                        <div class="pt-3 border-t border-gray-100 space-y-1.5">
+                            <label for="logisticsPartnerSelect" class="block text-xs font-bold text-gray-700">Ekspedisi (Sponsor = Diskon Fee Platform)</label>
+                            <select id="logisticsPartnerSelect" class="w-full text-xs px-2.5 py-2 border border-gray-300 rounded-lg bg-white">
+                                @foreach ($logisticsPartners as $partner)
+                                    <option value="{{ $partner->id }}" @selected($partner->is_default)>
+                                        {{ $partner->name }}
+                                        @if ($partner->is_sponsored) (-{{ $partner->fee_discount_percent }}% fee) @endif
+                                        · Ongkir Rp {{ number_format($partner->base_shipping_cost, 0, ',', '.') }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
 
                     <div class="pt-3 border-t border-gray-100 flex justify-between items-baseline">
                         <div>
@@ -537,12 +586,19 @@
                     feedback.classList.add('hidden');
 
                     try {
-                        const response = await fetch('/api/orders', {
+                        const orderEndpoint = @json(auth()->check() ? route('checkout.orders.store', [], false) : '/api/orders');
+                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+                        const requestHeaders = {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                        };
+                        if (csrfToken) {
+                            requestHeaders['X-CSRF-TOKEN'] = csrfToken;
+                        }
+
+                        const response = await fetch(orderEndpoint || '/api/orders', {
                             method: 'POST',
-                            headers: {
-                                'Accept': 'application/json',
-                                'Content-Type': 'application/json',
-                            },
+                            headers: requestHeaders,
                             body: JSON.stringify({
                                 items: cart.map(item => ({
                                     product_id: Number(item.id),
@@ -555,6 +611,9 @@
                                 shipping_province: address.province,
                                 shipping_postal_code: address.postalCode || null,
                                 payment_method: paymentMethod,
+                                logistics_partner_id: document.getElementById('logisticsPartnerSelect')?.value
+                                    ? Number(document.getElementById('logisticsPartnerSelect').value)
+                                    : null,
                             }),
                         });
                         const result = await response.json();
@@ -569,7 +628,11 @@
                         cart = [];
                         localStorage.setItem('linksupply_cart', JSON.stringify(cart));
                         renderCartItems();
-                        showFeedback(`Pesanan ${result.data.order_number} berhasil dibuat dan berstatus menunggu pembayaran. Pembayaran belum diproses secara otomatis.`);
+                        if (paymentMethod === 'instant_pay') {
+                            showFeedback(`Pesanan ${result.data.order_number} berhasil! Dana ditahan aman di Rekening SupplyLink (InstantPay Escrow) dan otomatis terbagi ke masing-masing supplier.`);
+                        } else {
+                            showFeedback(`Pesanan ${result.data.order_number} berhasil dibuat dan berstatus menunggu pembayaran. Pembayaran belum diproses secara otomatis.`);
+                        }
                     } catch (error) {
                         showFeedback(error instanceof Error ? error.message : 'Terjadi kesalahan saat membuat pesanan.', true);
                     } finally {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +15,7 @@ class OrderResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var \App\Models\Order $this */
+        /** @var Order $this */
         return [
             'id' => $this->id,
             'order_number' => $this->order_number,
@@ -31,8 +32,18 @@ class OrderResource extends JsonResource
             ],
             'payment_method' => $this->payment_method,
             'subtotal' => $this->subtotal,
+            'platform_fee_rate' => $this->platform_fee_rate,
+            'platform_fee' => $this->platform_fee,
             'shipping_cost' => $this->shipping_cost,
             'total' => $this->total,
+            'escrow_status' => $this->escrow_status,
+            'logistics_partner' => $this->whenLoaded('logisticsPartner', fn () => $this->logisticsPartner ? [
+                'id' => $this->logisticsPartner->id,
+                'name' => $this->logisticsPartner->name,
+                'code' => $this->logisticsPartner->code,
+                'is_sponsored' => $this->logisticsPartner->is_sponsored,
+                'fee_discount_percent' => $this->logisticsPartner->fee_discount_percent,
+            ] : null),
             'notes' => $this->notes,
             'items' => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [
                 'product_id' => $item->product_id,

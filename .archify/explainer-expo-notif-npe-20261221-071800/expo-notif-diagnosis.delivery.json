@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c2d62e92-84ec-4568-b7aa-a7679161fb8a",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "E:\\Web Bersama-sama\\Link-Supply\\.archify\\explainer-expo-notif-npe-20261221-071800\\candidate.archify.md",
+  "output": "E:\\Web Bersama-sama\\Link-Supply\\.archify\\explainer-expo-notif-npe-20261221-071800\\expo-notif-diagnosis.html",
+  "specification": {
+    "sha256": "975c970e07afde36a1a9f11a1ff06ff31228c19ce5b01984becfb1c612ec4170",
+    "bytes": 7104
+  },
+  "artifact": {
+    "sha256": "5a73857aaceaf1fca2e4dec92c210962f1a624f93f848b09667bc885f95aba44",
+    "bytes": 616316
+  },
+  "explainer": {
+    "preparedSha256": "2b103bac2536071b56aeab52314637dbf00a35a9923495d50069c62a7db9ad6b",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "channel-crash-flow",
+        "inline": true,
+        "sha256": "4cc0b1296c580b2412b9c783e629da5dbe0fe3037e0754e2afa06bbe51efb3e4",
+        "bytes": 1629
+      }
+    ]
+  }
+}
