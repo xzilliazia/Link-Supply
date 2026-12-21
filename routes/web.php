@@ -61,6 +61,13 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/checkout/orders', [CheckoutController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('checkout.orders.store');
+    Route::get('/orders/{orderNumber}', [CheckoutController::class, 'showOrder'])
+        ->name('orders.show');
+    Route::get('/orders', [CheckoutController::class, 'orders'])
+        ->name('orders.index');
+    Route::post('/orders/{orderNumber}/cancel', [CheckoutController::class, 'cancelOrder'])
+        ->middleware('throttle:10,1')
+        ->name('orders.cancel');
 
     // InstantPay Recurring Escrow
     Route::prefix('instant-pay')->name('instant-pay.')->group(function (): void {

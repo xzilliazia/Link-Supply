@@ -628,6 +628,10 @@
                         cart = [];
                         localStorage.setItem('linksupply_cart', JSON.stringify(cart));
                         renderCartItems();
+                        if (result.tracking_url) {
+                            window.location.assign(result.tracking_url);
+                            return;
+                        }
                         if (paymentMethod === 'instant_pay') {
                             showFeedback(`Pesanan ${result.data.order_number} berhasil! Dana ditahan aman di Rekening SupplyLink (InstantPay Escrow) dan otomatis terbagi ke masing-masing supplier.`);
                         } else {

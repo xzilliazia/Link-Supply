@@ -18,6 +18,8 @@ class Order extends Model
         'logistics_partner_id',
         'order_number',
         'status',
+        'shipping_status',
+        'shipping_position',
         'recipient_name',
         'recipient_phone',
         'shipping_street',
@@ -39,6 +41,7 @@ class Order extends Model
         'platform_fee_rate' => 0,
         'platform_fee' => 0,
         'shipping_cost' => 0,
+        'shipping_status' => 'processing',
     ];
 
     /** @return array<string, string> */
@@ -75,6 +78,12 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** @return HasMany<InstantPayTransaction, $this> */
+    public function instantPayTransactions(): HasMany
+    {
+        return $this->hasMany(InstantPayTransaction::class);
     }
 
     /**
