@@ -28,7 +28,9 @@ export const Profile = {
         const topAccountActions = user
           ? (user.isAdmin
               ? '<a class="block rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-emerald-50" href="/admin/products">Kelola produk</a>'
-              : '') + '<a class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-emerald-50" href="/orders"><span class="material-symbols-outlined text-lg">inventory_2</span>Pesanan Saya</a>'
+              : '') + (user.isSeller
+              ? '<a class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-emerald-50" href="/seller/products"><span class="material-symbols-outlined text-lg">storefront</span>Kelola Produk Seller</a>'
+              : '') + (user.isSeller ? '' : '<a class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-emerald-50" href="/orders"><span class="material-symbols-outlined text-lg">inventory_2</span>Pesanan Saya</a>')
           : `<div class="flex gap-2">
               <a class="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-sm font-semibold text-white hover:bg-primary-dark" href="/login">Masuk</a>
               <a class="flex-1 rounded-lg border border-primary px-3 py-2 text-center text-sm font-semibold text-primary hover:bg-emerald-50" href="/register">Daftar</a>

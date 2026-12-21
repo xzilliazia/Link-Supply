@@ -28,6 +28,10 @@ class ProductResource extends JsonResource
             'stockUnit' => $this->stock_unit,
             'location' => $this->location,
             'province' => $this->province,
+            'seller' => $this->whenLoaded('seller', fn (): ?array => $this->seller ? [
+                'id' => $this->seller->id,
+                'name' => $this->seller->name,
+            ] : null),
             'rating' => $this->rating,
             'soldCount' => $this->sold_count,
             'image' => $this->resource->imageUrl(),

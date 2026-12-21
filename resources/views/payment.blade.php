@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="api-base-url" content="{{ rtrim(config('app.url'), '/') }}/api">
     <title>Pembayaran & Checkout - Link Supply</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
@@ -297,6 +298,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const apiBaseUrl = document.querySelector('meta[name="api-base-url"]')?.content.replace(/\/$/, '') || '';
             const formatIDR = (num) => {
                 return new Intl.NumberFormat('id-ID', {
                     style: 'currency',
@@ -456,7 +458,7 @@
                 renderCartItems();
 
                 try {
-                    const response = await fetch('/api/products');
+                    const response = await fetch(`${apiBaseUrl}/products`);
                     let result;
                     try {
                         result = await response.json();
@@ -586,7 +588,7 @@
                     feedback.classList.add('hidden');
 
                     try {
-                        const orderEndpoint = @json(auth()->check() ? route('checkout.orders.store', [], false) : '/api/orders');
+                        const orderEndpoint = @json(auth()->check() ? route('checkout.orders.store', [], false) : null) || `${apiBaseUrl}/orders`;
                         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
                         const requestHeaders = {
                             'Accept': 'application/json',
@@ -596,7 +598,7 @@
                             requestHeaders['X-CSRF-TOKEN'] = csrfToken;
                         }
 
-                        const response = await fetch(orderEndpoint || '/api/orders', {
+                        const response = await fetch(orderEndpoint, {
                             method: 'POST',
                             headers: requestHeaders,
                             body: JSON.stringify({

@@ -23,7 +23,7 @@ final class ProductCatalog
     public function search(array $filters = []): Collection
     {
         return Product::query()
-            ->with('category')
+            ->with(['category', 'seller:id,name,location,province'])
             ->when(
                 $filters['category'] ?? null,
                 fn (Builder $query, string $category): Builder => $query->whereHas(
@@ -49,6 +49,6 @@ final class ProductCatalog
 
     public function findById(int $id): ?Product
     {
-        return Product::query()->with('category')->find($id);
+        return Product::query()->with(['category', 'seller:id,name,location,province'])->find($id);
     }
 }

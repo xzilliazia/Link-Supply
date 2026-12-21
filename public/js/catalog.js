@@ -125,6 +125,7 @@ import { Toast } from './toast.js';
             <h2 class="product-title font-medium text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-primary transition-colors" title="${escapeHtml(product.name)}">
               ${escapeHtml(product.name)}
             </h2>
+            ${product.seller?.name ? `<p class="truncate text-[10px] font-semibold text-emerald-700" title="Seller: ${escapeHtml(product.seller.name)}">Seller: ${escapeHtml(product.seller.name)}</p>` : ''}
 
             <div class="card-meta flex justify-between items-center text-[11px] sm:text-xs text-text-muted">
               <span class="flex items-center gap-1">

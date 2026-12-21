@@ -2,13 +2,34 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Http\Requests\StoreSellerProductRequest;
 use App\Models\Product;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 final class SellerProductController extends Controller
 {
+    public function index(Request $request): View
+    {
+        return view('seller.products.index', [
+            'products' => Product::query()
+                ->with('category')
+                ->whereBelongsTo($request->user(), 'seller')
+                ->latest()
+                ->paginate(12),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('seller.products.create', [
+            'categories' => Category::query()->orderBy('name')->get(),
+        ]);
+    }
+
     public function store(StoreSellerProductRequest $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validated();
@@ -43,7 +64,7 @@ final class SellerProductController extends Controller
         }
 
         return redirect()
-            ->route('senggol.index')
-            ->with('status', "Produk {$product->name} tayang di katalog & aktif untuk pencocokan SenggolSeller!");
+            ->route('seller.products.index')
+            ->with('status', "Produk {$product->name} berhasil ditambahkan dan ditampilkan di katalog.");
     }
 }

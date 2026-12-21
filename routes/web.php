@@ -48,8 +48,11 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/matches/{match}/close', [SenggolSellerController::class, 'closeDeal'])->name('matches.close');
     });
 
-    // Seller Passive Product Listing
-    Route::post('/seller/products', [SellerProductController::class, 'store'])->name('seller.products.store');
+    Route::middleware('can:manage-seller-products')->prefix('seller')->name('seller.')->group(function (): void {
+        Route::get('/products', [SellerProductController::class, 'index'])->name('products.index');
+        Route::get('/products/create', [SellerProductController::class, 'create'])->name('products.create');
+        Route::post('/products', [SellerProductController::class, 'store'])->name('products.store');
+    });
 
     // Buyer Subscription & Market Price Analytics
     Route::prefix('subscription')->name('subscription.')->group(function (): void {

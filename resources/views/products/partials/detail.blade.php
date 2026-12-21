@@ -44,6 +44,9 @@
             </section>
             <div class="product-page__seller">
                 <div class="product-page__seller-avatar" aria-hidden="true"><span class="material-symbols-outlined">storefront</span></div>
+                @if ($product->seller)
+                    <div class="product-page__seller-name">{{ $product->seller->name }}</div>
+                @endif
                 <div class="product-page__seller-copy">
                     <strong>Asal pasokan</strong><span class="product-page__seller-caption">{{ $product->province }}</span>
                 </div>

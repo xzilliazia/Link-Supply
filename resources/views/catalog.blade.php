@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="api-base-url" content="{{ rtrim(config('app.url'), '/') }}/api">
     <title>Produk Grosir Pertanian dan Perikanan | Link Supply</title>
     <meta name="description" content="Temukan produk pertanian dan perikanan grosir dari pemasok lokal. Bandingkan harga, stok, minimum pesanan, dan lokasi pemasok di Link Supply.">
     <link rel="canonical" href="{{ route('catalog.index') }}">
@@ -76,6 +77,9 @@
                                     <h2 class="product-title font-medium text-gray-800 text-xs sm:text-sm leading-snug line-clamp-2 hover:text-primary transition-colors" title="{{ $product->name }}">
                                         {{ $product->name }}
                                     </h2>
+                                    @if ($product->seller)
+                                        <p class="truncate text-[10px] font-semibold text-emerald-700" title="Seller: {{ $product->seller->name }}">Seller: {{ $product->seller->name }}</p>
+                                    @endif
                                     <div class="card-meta flex justify-between items-center text-[11px] sm:text-xs text-text-muted">
                                         <span class="flex items-center gap-1">
                                             <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
@@ -211,6 +215,7 @@
             'name' => auth()->user()->name,
             'email' => auth()->user()->email,
             'isAdmin' => auth()->user()->is_admin,
+            'isSeller' => auth()->user()->isSeller(),
         ] : null) }};
     </script>
     <script type="module" src="{{ asset('js/image-loading.js') }}"></script>

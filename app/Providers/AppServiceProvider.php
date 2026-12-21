@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! app()->isProduction());
 
         Gate::define('manage-products', static fn (User $user): bool => (bool) $user->is_admin);
+        Gate::define('manage-seller-products', static fn (User $user): bool => $user->isSeller());
 
         if (app()->isProduction()) {
             URL::forceScheme('https');

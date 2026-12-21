@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="api-base-url" content="{{ rtrim(config('app.url'), '/') }}/api">
     <title>{{ $product ? $product->name.' | Produk Grosir | Link Supply' : 'Produk tidak ditemukan | Link Supply' }}</title>
     <meta name="description" content="{{ $product ? \Illuminate\Support\Str::limit('Beli '.$product->name.' dari pemasok '.$product->location.'. Cek harga, stok, dan minimum pembelian di Link Supply.', 160) : 'Produk yang Anda cari tidak tersedia. Kunjungi katalog Link Supply untuk melihat produk lainnya.' }}">
     @if ($product)
@@ -145,6 +146,7 @@
             'name' => auth()->user()->name,
             'email' => auth()->user()->email,
             'isAdmin' => auth()->user()->is_admin,
+            'isSeller' => auth()->user()->isSeller(),
         ] : null) }};
     </script>
     <script type="module" src="{{ asset('js/product-page.js') }}"></script>

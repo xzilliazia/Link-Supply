@@ -27,7 +27,7 @@
     <main>
         <p class="brand">LinkSupply</p>
         <h1>Buat akun</h1>
-        <p class="intro">Daftar untuk menyimpan profil dan alamat pengiriman.</p>
+        <p class="intro">Pilih buyer untuk berbelanja atau seller untuk menawarkan produk.</p>
 
         @if ($errors->any())
             <div class="alert" role="alert">Periksa kembali data yang dimasukkan.</div>

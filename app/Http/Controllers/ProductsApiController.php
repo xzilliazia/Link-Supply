@@ -35,7 +35,7 @@ final class ProductsApiController extends Controller
 
     public function show(Product $product): ProductResource
     {
-        return (new ProductResource($product->load('category')))
+        return (new ProductResource($product->load(['category', 'seller'])))
             ->additional([
                 'success' => true,
                 'message' => 'Produk berhasil dimuat.',
@@ -44,7 +44,7 @@ final class ProductsApiController extends Controller
 
     public function store(StoreProductRequest $request, ProductImageStorage $images): JsonResponse
     {
-        $product = Product::query()->create($request->validatedProductData($images))->load('category');
+        $product = Product::query()->create($request->validatedProductData($images))->load(['category', 'seller']);
 
         return (new ProductResource($product))
             ->additional([
@@ -59,7 +59,7 @@ final class ProductsApiController extends Controller
     {
         $product->update($request->validatedProductData($images));
 
-        return (new ProductResource($product->load('category')))
+        return (new ProductResource($product->load(['category', 'seller'])))
             ->additional([
                 'success' => true,
                 'message' => 'Produk berhasil diperbarui.',
